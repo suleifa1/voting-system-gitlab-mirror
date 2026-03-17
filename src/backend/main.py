@@ -45,6 +45,7 @@ api_router.include_router(surveys_router)
 async def api_root():
     return {"message": "Poll App API is running!"}
 
+
 @api_router.get("/health")
 async def health_check():
     """Health check endpoint with database connectivity test"""
@@ -67,9 +68,8 @@ async def health_check():
 
 # Mount API router to main app
 main_app.include_router(api_router)
-
+ 
 app = main_app
-
 
 if __name__ == "__main__":
     import uvicorn
