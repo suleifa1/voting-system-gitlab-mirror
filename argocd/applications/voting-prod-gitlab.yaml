@@ -20,10 +20,9 @@ spec:
   
   destination:
     server: https://kubernetes.default.svc
-    namespace: production
+    namespace: prod
   
   syncPolicy:
-    # Manual sync for production - no automated deployment!
     syncOptions:
       - CreateNamespace=true
     retry:
