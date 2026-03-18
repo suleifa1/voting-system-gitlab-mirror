@@ -5,6 +5,8 @@
 # Global settings
 global:
   namespace: voting-system
+  imagePullSecrets:
+    - name: gitlab-registry
 
 # Backend configuration
 backend:
@@ -13,8 +15,8 @@ backend:
   replicaCount: 2
   
   image:
-    repository: ghcr.io/suleifa1/backend
-    tag: latest
+    repository: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend
+    tag: main-latest
     pullPolicy: Always
   
   service:
@@ -52,8 +54,8 @@ frontend:
   replicaCount: 2
   
   image:
-    repository: ghcr.io/suleifa1/frontend
-    tag: latest
+    repository: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-frontend
+    tag: main-latest
     pullPolicy: Always
   
   service:
@@ -179,8 +181,8 @@ initDbJob:
 migrateJob:
   enabled: true
   image:
-    repository: ghcr.io/suleifa1/backend
-    tag: latest
+    repository: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend
+    tag: main-latest
     pullPolicy: Always
   restartPolicy: OnFailure
   backoffLimit: 3

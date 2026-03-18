@@ -1,9 +1,10 @@
 # GitLab CI/CD Pipeline for Voting System
 
 stages:
-  - build
   - test
+  - build
   - update-gitops
+  - commit-gitops
   - promote
 
 variables:
@@ -24,10 +25,12 @@ backend-test:
   stage: test
   image: alpine:3.17
   only:
-    - dev
-    - staging
-    - main
-
+    changes:
+      - src/backend/**/*
+    refs:
+      - dev
+      - staging
+      - main
   services:
     - postgres:15
 
@@ -68,9 +71,12 @@ frontend-test:
   stage: test
   image: node:18-alpine
   only:
-    - dev
-    - staging
-    - main
+    changes:
+      - src/frontend/**/*
+    refs:
+      - dev
+      - staging
+      - main
 
   before_script:
     - cd src/frontend
@@ -84,78 +90,169 @@ frontend-test:
   allow_failure: true
 
 # =====================================
-# JOB 3: Build Backend Image (Kaniko)
+# JOB 3: Build Backend Image (Docker)
 # =====================================
 build-backend:
   stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:v1.9.0-debug
-    entrypoint: [""]
+  tags:
+    - voting-system
+  image: docker:24-cli
   only:
-    - dev
-    - staging
-    - main
+    changes:
+      - src/backend/**/*
+    refs:
+      - dev
+      - staging
+      - main
+
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $REGISTRY
 
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="${CI_COMMIT_REF_NAME}-${SHORT_SHA}"
     - export FULL_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"
-    - echo "Building backend image with Kaniko:" "$FULL_IMAGE"
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"${REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor
-      --context "${CI_PROJECT_DIR}/src/backend"
-      --dockerfile "${CI_PROJECT_DIR}/${BACKEND_DOCKERFILE}"
-      --destination "${FULL_IMAGE}"
-      --cache=true
-      --cache-ttl=24h
-      --snapshotMode=redo
-      --use-new-run
-      --compressed-caching=false
+    - echo "Building backend image (native ARM64):" "$FULL_IMAGE"
+    - cd src/backend
+    - docker build -t "$FULL_IMAGE" -f ../../${BACKEND_DOCKERFILE} .
+    - docker push "$FULL_IMAGE"
     - echo "Backend image built and pushed!"
 
 # =====================================
-# JOB 4: Build Frontend Image (Kaniko)
+# JOB 4: Build Frontend Image (Docker)
 # =====================================
 build-frontend:
   stage: build
-  image:
-    name: gcr.io/kaniko-project/executor:v1.9.0-debug
-    entrypoint: [""]
+  tags:
+    - voting-system
+  image: docker:24-cli
   only:
-    - dev
-    - staging
-    - main
+    changes:
+      - src/frontend/**/*
+    refs:
+      - dev
+      - staging
+      - main
+
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $REGISTRY
 
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="${CI_COMMIT_REF_NAME}-${SHORT_SHA}"
     - export FULL_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
-    - echo "Building frontend image with Kaniko:" "$FULL_IMAGE"
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"${REGISTRY}\":{\"auth\":\"$(printf "%s:%s" "${CI_REGISTRY_USER}" "${CI_REGISTRY_PASSWORD}" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
-    - /kaniko/executor
-      --context "${CI_PROJECT_DIR}/src/frontend"
-      --dockerfile "${CI_PROJECT_DIR}/${FRONTEND_DOCKERFILE}"
-      --destination "${FULL_IMAGE}"
-      --cache=true
-      --cache-ttl=24h
-      --snapshotMode=redo
-      --use-new-run
-      --compressed-caching=false
+    - echo "Building frontend image (native ARM64):" "$FULL_IMAGE"
+    - cd src/frontend
+    - docker build -t "$FULL_IMAGE" -f ../../${FRONTEND_DOCKERFILE} .
+    - docker push "$FULL_IMAGE"
     - echo "Frontend image built and pushed!"
 
 # =====================================
-# JOB 5: Update GitOps Repo (Dev)
+# JOB 5: Update GitOps Files (Dev)
 # =====================================
 update-gitops-dev:
   stage: update-gitops
   image: alpine:3.17
   only:
-    - dev
+    refs:
+      - dev
   needs:
-    - build-backend
-    - build-frontend
+    - job: build-backend
+      optional: true
+    - job: build-frontend
+      optional: true
+
+  before_script:
+    - apk add --no-cache git
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="dev-${SHORT_SHA}"
+    - |
+      # Check if backend was built (check if backend changes exist)
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+        echo "Updating backend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-dev.sh backend "$IMAGE_TAG"
+      else
+        echo "Backend not changed, skipping"
+      fi
+    - |
+      # Check if frontend was built (check if frontend changes exist)
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+        echo "Updating frontend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-dev.sh frontend "$IMAGE_TAG"
+      else
+        echo "Frontend not changed, skipping"
+      fi
+
+  artifacts:
+    paths:
+      - charts/voting-system/values-dev.yaml
+    expire_in: 10 min
+
+# =====================================
+# JOB 6: Update GitOps Files (Staging)
+# =====================================
+update-gitops-staging:
+  stage: update-gitops
+  image: alpine:3.17
+  only:
+    refs:
+      - staging
+  needs:
+    - job: build-backend
+      optional: true
+    - job: build-frontend
+      optional: true
+
+  before_script:
+    - apk add --no-cache git
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="staging-${SHORT_SHA}"
+    - |
+      # Check if backend was built
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+        echo "Updating backend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-staging.sh backend "$IMAGE_TAG"
+      else
+        echo "Backend not changed, skipping"
+      fi
+    - |
+      # Check if frontend was built
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+        echo "Updating frontend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-staging.sh frontend "$IMAGE_TAG"
+      else
+        echo "Frontend not changed, skipping"
+      fi
+
+  artifacts:
+    paths:
+      - charts/voting-system/values-staging.yaml
+    expire_in: 10 min
+
+# =====================================
+# JOB 6c: Commit and Push Changes (Dev)
+# =====================================
+commit-gitops-dev:
+  stage: commit-gitops
+  image: alpine:3.17
+  only:
+    refs:
+      - dev
+  needs:
+    - job: update-gitops-dev
+      optional: true
+    - job: update-gitops-dev-frontend
+      optional: true
 
   before_script:
     - apk add --no-cache git
@@ -165,20 +262,22 @@ update-gitops-dev:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="dev-${SHORT_SHA}"
-    - echo 'Image tag:' "$IMAGE_TAG"
-    - echo 'Would update values-dev.yaml here'
+    - git add charts/voting-system/values-dev.yaml || true
+    - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:dev
 
 # =====================================
-# JOB 6: Update GitOps Repo (Staging)
+# JOB 6d: Commit and Push Changes (Staging)
 # =====================================
-update-gitops-staging:
-  stage: update-gitops
+commit-gitops-staging:
+  stage: commit-gitops
   image: alpine:3.17
   only:
-    - staging
+    refs:
+      - staging
   needs:
-    - build-backend
-    - build-frontend
+    - job: update-gitops-staging
+      optional: true
 
   before_script:
     - apk add --no-cache git
@@ -188,11 +287,12 @@ update-gitops-staging:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="staging-${SHORT_SHA}"
-    - echo 'Image tag:' "$IMAGE_TAG"
-    - echo 'Would update values-staging.yaml here'
+    - git add charts/voting-system/values-staging.yaml || true
+    - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:staging
 
 # =====================================
-# JOB 7: Auto-Promote Dev to Staging
+# JOB 7: Auto-Create MR Dev to Staging
 # =====================================
 promote-to-staging:
   stage: promote
@@ -200,41 +300,36 @@ promote-to-staging:
   only:
     - dev
   needs:
-    - update-gitops-dev
+    - job: commit-gitops-dev
+      optional: true
 
   before_script:
-    - apk add --no-cache git
-    - git config --global user.name "GitLab CI"
-    - git config --global user.email "ci@gitlab.local"
+    - apk add --no-cache curl jq
 
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="dev-${SHORT_SHA}"
-    - echo 'Would create merge request dev -> staging'
-    - echo 'Image tag:' "$IMAGE_TAG"
+    - export MR_TITLE="🚀 Promote dev ${IMAGE_TAG} to staging"
+    - 'export MR_DESCRIPTION="Automated promotion from dev to staging%0A%0AChanges:%0A- Backend/Frontend images: ${IMAGE_TAG}%0A- Commit: ${CI_COMMIT_SHA}"'
+    - |
+      echo "Creating Merge Request: dev -> staging"
+      RESPONSE=$(curl --silent --request POST \
+        --header "PRIVATE-TOKEN: ${GIT_TOKEN}" \
+        --data "source_branch=dev" \
+        --data "target_branch=staging" \
+        --data "title=${MR_TITLE}" \
+        --data "description=${MR_DESCRIPTION}" \
+        --data "remove_source_branch=false" \
+        "https://gitlab.kiv.zcu.cz/api/v4/projects/${CI_PROJECT_ID}/merge_requests")
+      
+      MR_URL=$(echo $RESPONSE | jq -r '.web_url // empty')
+      
+      if [ -n "$MR_URL" ]; then
+        echo "✅ Merge Request created successfully!"
+        echo "MR URL: $MR_URL"
+      else
+        echo "ℹ️ MR might already exist or error occurred"
+        echo "Check manually: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops/-/merge_requests"
+      fi
 
   allow_failure: true
-
-# =====================================
-# JOB 8: Production Notification
-# =====================================
-prod-notification:
-  stage: promote
-  image: alpine:3.17
-  only:
-    - main
-  needs:
-    - build-backend
-    - build-frontend
-
-  script:
-    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
-    - export BACKEND_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${BACKEND_IMAGE_NAME}:main-${SHORT_SHA}"
-    - export FRONTEND_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${FRONTEND_IMAGE_NAME}:main-${SHORT_SHA}"
-    - echo '====================================='
-    - echo 'Backend image built for PRODUCTION!'
-    - echo 'Backend:' "$BACKEND_IMAGE"
-    - echo 'Frontend:' "$FRONTEND_IMAGE"
-    - echo 'Manual sync required in ArgoCD UI'
-    - echo 'https://argocd.kiv.zcu.cz/applications'
-    - echo '====================================='
