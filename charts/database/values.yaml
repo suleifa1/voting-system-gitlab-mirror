@@ -52,4 +52,4 @@ migrations:
       repository: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend
       tag: "dev-7b3e74d"
   - schema: staging
-    image: https://gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend:dev-7b3e74d
+    image: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend:dev-7b3e74d
