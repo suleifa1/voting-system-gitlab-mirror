@@ -43,6 +43,6 @@ database:
 # image - backend образ с alembic внутри
 migrations:
   - schema: dev
-    image: ghcr.io/suleifa1/backend:staging-e22f203
+    image: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git:dev-7b3e74d
   - schema: staging
-    image: ghcr.io/suleifa1/backend:staging-e22f203
+    image: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git:dev-7b3e74d
