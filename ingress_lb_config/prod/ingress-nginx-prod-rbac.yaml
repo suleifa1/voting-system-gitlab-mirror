@@ -1,7 +1,8 @@
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
-  name: ingress-nginx-prod-extra
+  name: ingress-nginx  # ← ОДИНаковое имя
+  namespace: prod      # ← НО в PROD namespace
 rules:
 - apiGroups: ["coordination.k8s.io"]
   resources: ["leases"]
@@ -11,14 +12,15 @@ rules:
   verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
-  name: ingress-nginx-prod-extra
+  name: ingress-nginx
+  namespace: prod
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: ingress-nginx-prod-extra
+  kind: Role
+  name: ingress-nginx
 subjects:
 - kind: ServiceAccount
-  name: ingress-nginx
+  name: ingress-nginx  # ← ОДИН ServiceAccount
   namespace: ingress-nginx

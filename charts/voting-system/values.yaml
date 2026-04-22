@@ -87,42 +87,6 @@ frontend:
     NODE_ENV: "production"
     NEXT_PUBLIC_API_URL: "/api"
 
-# CockroachDB configuration
-cockroachdb:
-  enabled: true
-  name: cockroachdb
-  replicaCount: 1
-  
-  image:
-    repository: cockroachdb/cockroach
-    tag: latest
-    pullPolicy: IfNotPresent
-  
-  service:
-    type: ClusterIP
-    grpcPort: 26257
-    httpPort: 8080
-  
-  resources:
-    requests:
-      memory: "512Mi"
-      cpu: "500m"
-    limits:
-      memory: "1Gi"
-      cpu: "1000m"
-  
-  persistence:
-    enabled: true
-    size: 5Gi
-    storageClass: ""  # Use default storage class
-    accessMode: ReadWriteOnce
-  
-  env:
-    COCKROACH_CHANNEL: "kubernetes-insecure"
-  
-  database:
-    name: poll_app
-    user: root
 
 # Ingress configuration
 ingress:
@@ -156,14 +120,12 @@ ingress:
   #  - secretName: voting-tls
   #    hosts:
   #      - voting.local
-
 # ConfigMap data
 configMap:
-  DB_HOST: "cockroachdb"
-  DB_PORT: "26257"
-  DB_USER: "root"
-  DB_NAME: "poll_app"
   COCKROACH_DATABASE: "poll_app"
+  DB_NAME: "poll_app"
+  DB_PORT: "26257"
+  DB_HOST: "cockroachdb.database.svc.cluster.local"
 
 # Secret data (base values - override in environment-specific files)
 # WARNING: These are PLACEHOLDER values. Override with real secrets via:
@@ -173,20 +135,7 @@ configMap:
 secret:
   SECRET_KEY: "PLACEHOLDER_OVERRIDE_THIS_VALUE"
 
-# Init DB job (creates database before migrations)
-initDbJob:
-  enabled: true
 
-# Migrate job
-migrateJob:
-  enabled: true
-  image:
-    repository: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend
-    # Tag inherited from backend.image.tag in environment-specific values
-    tag: "dev-cdbb650"  # Will be overridden by values-dev/staging/prod
-    pullPolicy: Always
-  restartPolicy: OnFailure
-  backoffLimit: 3
 
 # SealedSecret configuration (disabled by default, enable in environment-specific values)
 sealedSecret:

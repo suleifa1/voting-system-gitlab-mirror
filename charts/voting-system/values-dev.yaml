@@ -36,20 +36,9 @@ frontend:
   
   env:
     NODE_ENV: "development"
-
-cockroachdb:
-  replicaCount: 1
-  
-  resources:
-    requests:
-      memory: "512Mi"
-      cpu: "250m"
-    limits:
-      memory: "1Gi"
-      cpu: "1000m"
-  
-  persistence:
-    size: 2Gi
+    
+configMap:
+  DB_USER: "app_dev"
 
 ingress:
   hosts:

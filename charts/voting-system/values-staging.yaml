@@ -18,11 +18,8 @@ frontend:
     tag: staging-4db5e03
     pullPolicy: Always
 
-cockroachdb:
-  replicaCount: 1
-  
-  persistence:
-    size: 5Gi
+configMap:
+  DB_USER: "app_staging"
 
 ingress:
   className: "nginx-staging"

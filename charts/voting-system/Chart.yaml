@@ -9,6 +9,5 @@ keywords:
   - poll
   - fastapi
   - nextjs
-  - cockroachdb
 maintainers:
   - name: suleifa1

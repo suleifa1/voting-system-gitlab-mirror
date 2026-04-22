@@ -97,7 +97,8 @@ tmp/
 temp/
 *.tmp
 *.temp.env.example
-
+docs/
+text/
 # Sensitive config files (SSH keys, kubeconfig, VPN config)
 config/
 !config/README.md
