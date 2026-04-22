@@ -34,44 +34,26 @@ frontend:
       memory: "1Gi"
       cpu: "1000m"
 
-  livenessProbe:
-    enabled: true
-    path: /
-    initialDelaySeconds: 30
-    periodSeconds: 10
-  
-  readinessProbe:
-    enabled: true
-    path: /
-    initialDelaySeconds: 10
-    periodSeconds: 5
-  
-  env:
-    NODE_ENV: "production"
-    # No NEXT_PUBLIC_BASE_PATH for production (root path)
-
-cockroachdb:
-  replicaCount: 1  # Single node for production (start-single-node mode)
-  
-  resources:
-    requests:
-      memory: "1Gi"
-      cpu: "1000m"
-    limits:
-      memory: "2Gi"
-      cpu: "2000m"
-  
-  persistence:
-    size: 10Gi
+configMap:
+  DB_USER: "app_prod"
 
 ingress:
-  enabled: false
-
-istio:
-  enabled: true
+  className: "nginx-prod"
   hosts:
-  - backend
-  - frontend
+    - host: voting.local  # Production domain
+      paths:
+        - path: /api
+          pathType: Prefix
+          backend: backend
+        - path: /
+          pathType: Prefix
+          backend: frontend
+  
+  # Enable TLS in production
+  # tls:
+  #   - secretName: voting-tls
+  #     hosts:
+  #       - voting.local
 
 # Use regular Secret (placeholder) - will be overridden by SealedSecret
 secret:

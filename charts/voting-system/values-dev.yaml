@@ -8,74 +8,48 @@ backend:
   replicaCount: 1  # Single replica for dev
   
   image:
-    tag: dev-9bd53c4
+    tag: dev-7b3e74d
     pullPolicy: Always
   
   resources:
     requests:
-      memory: "100Mi"
-      cpu: "150m"
+      memory: "128Mi"
+      cpu: "100m"
     limits:
-      memory: "200Mi"
-      cpu: "150m"
+      memory: "256Mi"
+      cpu: "250m"
 
 frontend:
   replicaCount: 1  # Single replica for dev
   
   image:
-    tag: dev-43fdfc0
+    tag: dev-cdbb650
     pullPolicy: Always
   
   resources:
     requests:
-      memory: "100Mi"
-      cpu: "120m"
+      memory: "128Mi"
+      cpu: "100m"
     limits:
-      memory: "200Mi"
-      cpu: "150m"
-
-  livenessProbe:
-    enabled: true
-    path: /dev/
-    initialDelaySeconds: 30
-    periodSeconds: 10
-  
-  readinessProbe:
-    enabled: true
-    path: /dev/
-    initialDelaySeconds: 10
-    periodSeconds: 5
+      memory: "256Mi"
+      cpu: "250m"
   
   env:
     NODE_ENV: "development"
-
-cockroachdb:
-  enabled: false  # Moved to separate cockroachdb chart in namespace database
-
-# Istio ServiceEntry - resolves CockroachDB from namespace database
-serviceEntry:
-  database:
-    enabled: true
-    host: "database"
-    port: 26257
-    address: cockroachdb.database.svc.cluster.local
-
-# initDbJob and migrateJob moved to cockroachdb ArgoCD app
-initDbJob:
-  enabled: false
-
-migrateJob:
-  enabled: false
+    
+configMap:
+  DB_USER: "app_dev"
 
 ingress:
-  enabled: false
-
-istio:
-  enabled: true
   hosts:
-  - backend
-  - frontend
+    - host: dev.voting.local
+      paths:
+        - path: /api
+          pathType: Prefix
+          backend: backend
+        - path: /
+          pathType: Prefix
+          backend: frontend
 
 secret:
   SECRET_KEY: "dev-secret-key-not-for-production"
-  DB_USER: "app_dev"

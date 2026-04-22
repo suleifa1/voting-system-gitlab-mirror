@@ -29,7 +29,6 @@ DATABASE_URL = (
     f"postgresql+psycopg2://{DB_USER}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     f"?sslmode=disable&options=-csearch_path={DB_SCHEMA}"
 )
-
 # Переопределяем sqlalchemy.url из переменных окружения
 if DATABASE_URL:
     config.set_main_option("sqlalchemy.url", DATABASE_URL)

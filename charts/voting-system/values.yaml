@@ -15,7 +15,7 @@ backend:
   replicaCount: 2
   
   image:
-    repository: ghcr.io/suleifa1/backend
+    repository: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend
     tag: ""  # Must be overridden in values-dev/staging/prod.yaml
     pullPolicy: Always
   
@@ -35,13 +35,13 @@ backend:
   livenessProbe:
     enabled: true
     path: /api/health
-    initialDelaySeconds: 60
+    initialDelaySeconds: 30
     periodSeconds: 10
   
   readinessProbe:
     enabled: true
     path: /api/health
-    initialDelaySeconds: 60
+    initialDelaySeconds: 10
     periodSeconds: 5
   
   env:
@@ -54,7 +54,7 @@ frontend:
   replicaCount: 2
   
   image:
-    repository: ghcr.io/suleifa1/frontend
+    repository: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-frontend
     tag: ""  # Must be overridden in values-dev/staging/prod.yaml
     pullPolicy: Always
   
@@ -87,52 +87,10 @@ frontend:
     NODE_ENV: "production"
     NEXT_PUBLIC_API_URL: "/api"
 
-# CockroachDB configuration
-cockroachdb:
-  enabled: true
-  name: cockroachdb
-  replicaCount: 1
-  
-  image:
-    repository: cockroachdb/cockroach
-    tag: v26.1.2
-    pullPolicy: IfNotPresent
-  
-  service:
-    type: ClusterIP
-    grpcPort: 26257
-    httpPort: 8080
-  
-  resources:
-    requests:
-      memory: "512Mi"
-      cpu: "500m"
-    limits:
-      memory: "1Gi"
-      cpu: "1000m"
-  
-  persistence:
-    enabled: true
-    size: 5Gi
-    # storageClass: local-path  # Явно указываем StorageClass
-    accessMode: ReadWriteOnce
-  
-  env:
-    COCKROACH_CHANNEL: "kubernetes-insecure"
-  
-  database:
-    name: poll_app
-    user: root
 
-# Istio Gateway + VirtualService configuration
-istio:
-  enabled: false  # Enable in environment-specific values
-  hosts:
-    - "voting.local"
-
-# Ingress configuration (disabled when using Istio)
+# Ingress configuration
 ingress:
-  enabled: false
+  enabled: true
   className: "nginx"
   
   # NodePort service for Ingress Controller
@@ -162,45 +120,22 @@ ingress:
   #  - secretName: voting-tls
   #    hosts:
   #      - voting.local
-
-# Istio ServiceEntry - резолвит CockroachDB из namespace database
-serviceEntry:
-  database:
-    enabled: false  # Enable in environment-specific values (not needed if cockroachdb.enabled=true)
-    host: "database"           # имя хоста которое используют backend/migrate (DB_HOST)
-    port: 26257
-    address: cockroachdb.database.svc.cluster.local
-
-# ConfigMap data (non-sensitive)
+# ConfigMap data
 configMap:
-  DB_HOST: "database"
-  DB_PORT: "26257"
-  DB_NAME: "poll_app"
   COCKROACH_DATABASE: "poll_app"
+  DB_NAME: "poll_app"
+  DB_PORT: "26257"
+  DB_HOST: "cockroachdb.database.svc.cluster.local"
 
-# Secret data (sensitive - override in environment-specific files or use SealedSecret)
+# Secret data (base values - override in environment-specific files)
 # WARNING: These are PLACEHOLDER values. Override with real secrets via:
 # - Sealed Secrets (recommended for GitOps)
 # - External Secrets Operator
 # - Manual kubectl create secret
 secret:
   SECRET_KEY: "PLACEHOLDER_OVERRIDE_THIS_VALUE"
-  DB_USER: "root"          # Override per env: app_dev / app_staging / app_prod
 
-# Init DB job (creates database before migrations)
-initDbJob:
-  enabled: true
 
-# Migrate job
-migrateJob:
-  enabled: true
-  image:
-    repository: ghcr.io/suleifa1/backend
-    # Tag inherited from backend.image.tag in environment-specific values
-    tag: "dev-a0d8a28"  # Will be overridden by values-dev/staging/prod
-    pullPolicy: Always
-  restartPolicy: OnFailure
-  backoffLimit: 3
 
 # SealedSecret configuration (disabled by default, enable in environment-specific values)
 sealedSecret:

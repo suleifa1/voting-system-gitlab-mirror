@@ -4,8 +4,6 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 import os
 
-# DB connection supports per-env users (app_dev/app_staging/app_prod) with password auth
-
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = os.getenv("DB_PORT", "26257")
 DB_USER = os.getenv("DB_USER", "root")
@@ -17,7 +15,6 @@ ASYNC_DATABASE_URL = f"postgresql+psycopg://{DB_USER}@{DB_HOST}:{DB_PORT}/{DB_NA
 
 # URL для psycopg2 (с sslmode для Alembic)
 SYNC_DATABASE_URL = f"postgresql+psycopg2://{DB_USER}@{DB_HOST}:{DB_PORT}/{DB_NAME}?sslmode=disable&options=-csearch_path%3D{DB_SCHEMA}"
-
 
 import sqlalchemy.dialects.postgresql.base as pg_base
 original_get_server_version_info = pg_base.PGDialect._get_server_version_info

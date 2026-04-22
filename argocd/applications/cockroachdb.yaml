@@ -9,9 +9,9 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/suleifa1/voting-system-gitops
-    targetRevision: staging
-    path: charts/cockroachdb
+    repoURL: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git
+    targetRevision: dev
+    path: charts/database
     helm:
       valueFiles:
         - values.yaml
