@@ -8,6 +8,8 @@ metadata:
     app: {{ .Values.cockroachdb.name }}
     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
     release: {{ .Release.Name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   serviceName: {{ .Values.cockroachdb.name }}
   replicas: {{ .Values.cockroachdb.replicaCount }}
