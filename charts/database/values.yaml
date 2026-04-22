@@ -1,5 +1,8 @@
 global:
   namespace: database
+  imagePullSecrets:
+  - name: gitlab-registry
+
 
 cockroachdb:
   enabled: true
