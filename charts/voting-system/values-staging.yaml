@@ -8,7 +8,7 @@ backend:
   replicaCount: 2
   
   image:
-    tag: staging-f145ae6
+    tag: staging-24bfbc7
     pullPolicy: Always
 
 frontend:
