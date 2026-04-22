@@ -15,7 +15,7 @@ frontend:
   replicaCount: 2
   
   image:
-    tag: staging-4db5e03
+    tag: staging-24bfbc7
     pullPolicy: Always
 
 configMap:
