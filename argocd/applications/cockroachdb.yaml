@@ -29,14 +29,11 @@ spec:
       - CreateNamespace=true
       - PrunePropagationPolicy=foreground
       - PruneLast=true
-      - RespectIgnoreDifferences=true
-      - Respect=true
     retry:
       limit: 5
       backoff:
         duration: 5s
         factor: 2
         maxDuration: 3m
-    progressDeadlineSeconds: 600
 
   revisionHistoryLimit: 10
