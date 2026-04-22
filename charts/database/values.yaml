@@ -3,7 +3,7 @@ global:
 
 cockroachdb:
   name: cockroachdb
-  replicaCount: 3
+  replicaCount: 1
 
   image:
     repository: cockroachdb/cockroach
