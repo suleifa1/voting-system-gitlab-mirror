@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git
     targetRevision: dev
-    path: charts/cockroachdb
+    path: charts/database
     helm:
       valueFiles:
         - values.yaml
