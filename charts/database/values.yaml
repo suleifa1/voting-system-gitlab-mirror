@@ -2,6 +2,7 @@ global:
   namespace: database
 
 cockroachdb:
+  enabled: true
   name: cockroachdb
   replicaCount: 1
 
@@ -25,7 +26,8 @@ cockroachdb:
   persistence:
     enabled: true
     size: 5Gi
-    storageClass: ""
+    storageClass: ""  # Use default storage class
+    accessMode: ReadWriteOnce
 
   env:
     COCKROACH_CHANNEL: "kubernetes-insecure"
