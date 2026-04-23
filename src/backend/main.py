@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from src.api.auth import router as auth_router
 from src.api.polls import router as polls_router  
 from src.api.admin import router as admin_router
@@ -65,6 +66,9 @@ async def health_check():
 
 # Mount API router to main app
 main_app.include_router(api_router)
+
+# Instrument Prometheus metrics
+Instrumentator().instrument(main_app).expose()
  
 app = main_app
 
