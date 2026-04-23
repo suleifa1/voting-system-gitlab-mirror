@@ -24,12 +24,16 @@ spec:
           - /bin/sh
           - -c
           - |
+            GITLAB_TOKEN=$(cat /run/secrets/registry/.dockerconfigjson | grep -o '"password":"[^"]*"' | head -1 | cut -d'"' -f4)
             curl -fsSL -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "{{ .Values.cockroachdb.initScriptUrl }}" | sh
         env:
           - name: COCKROACH_HOST
             value: "{{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
-          - name: GITLAB_TOKEN
-            valueFrom:
-              secretKeyRef:
-                name: gitlab-registry
-                key: password
+        volumeMounts:
+          - name: registry-secret
+            mountPath: /run/secrets/registry
+            readOnly: true
+      volumes:
+      - name: registry-secret
+        secret:
+          secretName: gitlab-registry
