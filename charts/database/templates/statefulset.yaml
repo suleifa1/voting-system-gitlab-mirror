@@ -100,6 +100,7 @@ spec:
     spec:
       accessModes:
         - ReadWriteOnce
+      volumeMode: Filesystem
       {{- if .Values.cockroachdb.persistence.storageClass }}
       storageClassName: {{ .Values.cockroachdb.persistence.storageClass }}
       {{- end }}
