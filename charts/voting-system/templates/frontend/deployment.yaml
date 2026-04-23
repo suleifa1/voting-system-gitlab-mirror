@@ -15,7 +15,6 @@ spec:
     matchLabels:
       app: {{ .Values.frontend.name }}
       release: {{ .Release.Name }}
-      version: {{ .Values.frontend.image.tag }}
   template:
     metadata:
       labels:
