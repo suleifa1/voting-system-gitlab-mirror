@@ -5,7 +5,7 @@ metadata:
   name: {{ .Values.cockroachdb.name }}
   namespace: {{ .Values.global.namespace }}
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   nodes: {{ .Values.cockroachdb.replicaCount }}
   

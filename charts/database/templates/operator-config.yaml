@@ -4,6 +4,8 @@ kind: ConfigMap
 metadata:
   name: cockroach-operator-kustomization
   namespace: {{ .Values.operator.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 data:
   kustomization.yaml: |
     apiVersion: kustomize.config.k8s.io/v1beta1
