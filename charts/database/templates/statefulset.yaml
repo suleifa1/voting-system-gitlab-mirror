@@ -32,28 +32,6 @@ spec:
                 matchLabels:
                   app: {{ .Values.cockroachdb.name }}
               topologyKey: kubernetes.io/hostname
-      initContainers:
-      - name: init-generate-config
-        image: busybox:1.35
-        command:
-          - sh
-          - -c
-          - |
-            POD_NAME=$(hostname)
-            cat > /tmp/cockroach-cmd.sh << 'EOF'
-            #!/bin/sh
-            /cockroach/cockroach start \
-              --insecure \
-              --advertise-addr=${POD_NAME}.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
-              --http-addr=0.0.0.0 \
-              --join={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-1.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-2.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
-              --store=/cockroach/cockroach-data
-            EOF
-            chmod +x /tmp/cockroach-cmd.sh
-            cp /tmp/cockroach-cmd.sh /cockroach/cockroach-cmd.sh
-        volumeMounts:
-        - name: shared-data
-          mountPath: /cockroach
       containers:
       - name: {{ .Values.cockroachdb.name }}
         image: "{{ .Values.cockroachdb.image.repository }}:{{ .Values.cockroachdb.image.tag }}"
@@ -77,8 +55,6 @@ spec:
         volumeMounts:
         - name: datadir
           mountPath: /cockroach/cockroach-data
-        - name: shared-data
-          mountPath: /cockroach
         env:
         - name: POD_NAME
           valueFrom:
@@ -88,9 +64,6 @@ spec:
           value: {{ .Values.cockroachdb.env.COCKROACH_CHANNEL | quote }}
         resources:
           {{- toYaml .Values.cockroachdb.resources | nindent 10 }}
-      volumes:
-      - name: shared-data
-        emptyDir: {}
   {{- if .Values.cockroachdb.persistence.enabled }}
   volumeClaimTemplates:
   - metadata:
