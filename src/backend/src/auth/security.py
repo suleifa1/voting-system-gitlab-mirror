@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 import os
 import time
 from prometheus_client import Counter, Histogram
+import asyncio
 
 SECRET_KEY = os.getenv("SECRET_KEY", "your-super-secret-key-change-in-production")
 ALGORITHM = "HS256"
@@ -54,9 +55,32 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         password_verify_duration_seconds.observe(duration)
         return False
 
+
+async def async_verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Async wrapper for password verification to avoid blocking the event loop."""
+    start = time.time()
+    try:
+        result = await asyncio.to_thread(pwd_context.verify, plain_password, hashed_password)
+        duration = time.time() - start
+        password_verify_duration_seconds.observe(duration)
+        return result
+    except Exception:
+        duration = time.time() - start
+        password_verify_duration_seconds.observe(duration)
+        return False
+
 def get_password_hash(password: str) -> str:
     start = time.time()
     hashed = pwd_context.hash(password)
+    duration = time.time() - start
+    password_hash_duration_seconds.observe(duration)
+    return hashed
+
+
+async def async_get_password_hash(password: str) -> str:
+    """Async wrapper for password hashing to avoid blocking the event loop."""
+    start = time.time()
+    hashed = await asyncio.to_thread(pwd_context.hash, password)
     duration = time.time() - start
     password_hash_duration_seconds.observe(duration)
     return hashed
