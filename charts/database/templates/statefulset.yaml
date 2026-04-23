@@ -1,4 +1,4 @@
-{{- if .Values.cockroachdb.enabled }}
+{{- if and .Values.cockroachdb.enabled (not .Values.cockroachdb.useOperator) }}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -32,26 +32,58 @@ spec:
                 matchLabels:
                   app: {{ .Values.cockroachdb.name }}
               topologyKey: kubernetes.io/hostname
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: topology.kubernetes.io/zone
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: {{ .Values.cockroachdb.name }}
       containers:
       - name: {{ .Values.cockroachdb.name }}
         image: "{{ .Values.cockroachdb.image.repository }}:{{ .Values.cockroachdb.image.tag }}"
         imagePullPolicy: {{ .Values.cockroachdb.image.pullPolicy }}
         ports:
-        - containerPort: {{ .Values.cockroachdb.service.grpcPort }}
+        - containerPort: 26257
           name: grpc
-        - containerPort: {{ .Values.cockroachdb.service.httpPort }}
+          protocol: TCP
+        - containerPort: 8080
           name: http
+          protocol: TCP
         command:
-          - sh
+          - /bin/bash
           - -c
           - |
+            set -e
             POD_NAME=$(hostname)
+            CLUSTER_FQDN="{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
+            
             exec /cockroach/cockroach start \
               --insecure \
-              --advertise-addr=${POD_NAME}.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
-              --http-addr=0.0.0.0 \
-              --join={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-1.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-2.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
-              --store=/cockroach/cockroach-data
+              --listen-addr=:26257 \
+              --sql-addr=:26257 \
+              --advertise-addr=${POD_NAME}.${CLUSTER_FQDN}:26257 \
+              --http-addr=0.0.0.0:8080 \
+              --cache=25% \
+              --max-sql-memory=25% \
+              --store=/cockroach/cockroach-data \
+              --join={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local:26257,{{ .Values.cockroachdb.name }}-1.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local:26257,{{ .Values.cockroachdb.name }}-2.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local:26257
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 2
         volumeMounts:
         - name: datadir
           mountPath: /cockroach/cockroach-data

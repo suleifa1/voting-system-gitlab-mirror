@@ -1,70 +1,44 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ .Release.Name }}-init-db
+  name: {{ .Release.Name }}-init
   namespace: {{ .Values.global.namespace }}
   annotations:
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "1"
-    "helm.sh/hook-delete-policy": before-hook-creation
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
 spec:
   backoffLimit: 5
+  ttlSecondsAfterFinished: 300
   template:
     metadata:
       annotations:
         sidecar.istio.io/inject: "false"
     spec:
       restartPolicy: OnFailure
+      serviceAccountName: {{ .Values.cockroachdb.name }}
       containers:
-      - name: init-db
+      - name: init
         image: "{{ .Values.cockroachdb.image.repository }}:{{ .Values.cockroachdb.image.tag }}"
+        imagePullPolicy: IfNotPresent
         command:
-          - "sh"
-          - "-c"
-          - |
-            echo "Waiting for CockroachDB cluster to be ready..."
-            READY=false
-            for i in {1..60}; do
-              if cockroach sql --insecure --host={{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local --execute="SELECT 1;" 2>/dev/null; then
-                echo "✅ CockroachDB is ready"
-                READY=true
-                break
-              fi
-              echo "⏳ Waiting... ($i/60)"
-              sleep 5
-            done
-
-            if [ "$READY" = false ]; then
-              echo "❌ CockroachDB failed to start"
-              exit 1
-            fi
-
-            # Initialize cluster if not already initialized
-            echo "Initializing cluster..."
-            cockroach init --insecure --host=cockroachdb-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local 2>&1 || echo "Cluster already initialized"
-
-            sleep 5
-
-            echo "Creating database {{ .Values.database.name }}..."
-            cockroach sql --insecure \
-              --host={{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
-              --execute="CREATE DATABASE IF NOT EXISTS {{ .Values.database.name }};"
-
-            {{- range .Values.schemas }}
-            echo "Creating schema {{ .name }} and user app_{{ .name }}..."
-            cockroach sql --insecure \
-              --host={{ $.Values.cockroachdb.name }}.{{ $.Values.global.namespace }}.svc.cluster.local \
-              --database={{ $.Values.database.name }} \
-              --execute="
-                CREATE SCHEMA IF NOT EXISTS {{ .name }};
-                CREATE USER IF NOT EXISTS app_{{ .name }};
-                GRANT CONNECT ON DATABASE {{ $.Values.database.name }} TO app_{{ .name }};
-                GRANT USAGE, CREATE ON SCHEMA {{ .name }} TO app_{{ .name }};
-                GRANT ALL ON ALL TABLES IN SCHEMA {{ .name }} TO app_{{ .name }};
-                ALTER ROLE app_{{ .name }} SET search_path = {{ .name }};
-              "
-            echo "Schema {{ .name }} + user app_{{ .name }} ready!"
-            {{- end }}
-
-            echo "All schemas and users initialized!"
+          - /cockroach/cockroach
+          - init
+          - --host={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local
+          - --certs-dir=/cockroach/cockroach-certs
+        volumeMounts:
+          - name: client-certs
+            mountPath: /cockroach/cockroach-certs
+      volumes:
+        - name: client-certs
+          projected:
+            sources:
+              - secret:
+                  name: {{ .Values.cockroachdb.name }}-root
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+                    - key: tls.crt
+                      path: client.root.crt
+                    - key: tls.key
+                      path: client.root.key
