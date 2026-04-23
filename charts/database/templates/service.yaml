@@ -6,23 +6,19 @@ metadata:
   namespace: {{ .Values.global.namespace }}
   labels:
     app: {{ .Values.cockroachdb.name }}
-    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
-    release: {{ .Release.Name }}
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
-  type: {{ .Values.cockroachdb.service.type }}
-  clusterIP: None  # Headless service for StatefulSet
-  ports:
-  - port: {{ .Values.cockroachdb.service.grpcPort }}
-    targetPort: {{ .Values.cockroachdb.service.grpcPort }}
-    protocol: TCP
-    name: tcp-postgresql
-  - port: {{ .Values.cockroachdb.service.httpPort }}
-    targetPort: {{ .Values.cockroachdb.service.httpPort }}
-    protocol: TCP
-    name: http
+  clusterIP: None
   selector:
     app: {{ .Values.cockroachdb.name }}
-    release: {{ .Release.Name }}
+  ports:
+  - port: 26257
+    targetPort: 26257
+    protocol: TCP
+    name: grpc
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
 {{- end }}

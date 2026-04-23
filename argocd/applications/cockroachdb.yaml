@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cockroachdb-cluster
+  name: cockroachdb
   namespace: argocd
 spec:
   project: default
@@ -13,7 +13,7 @@ spec:
       values: |
         cockroachdb:
           enabled: true
-          useOperator: true
+          useOperator: false
           replicaCount: 3
   destination:
     server: https://kubernetes.default.svc
