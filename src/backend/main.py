@@ -6,7 +6,8 @@ from src.api.polls import router as polls_router
 from src.api.admin import router as admin_router
 from src.api.surveys import router as surveys_router
 from src.database import create_tables
-
+from src.database.connection import engine
+from sqlalchemy import text
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -48,10 +49,6 @@ async def api_root():
 @api_router.get("/health")
 async def health_check():
     """Health check endpoint with database connectivity test"""
-    from src.database.connection import engine
-    from sqlalchemy import text
-    
-    
     db_status = "unknown"
     try:
         async with engine.connect() as conn:
