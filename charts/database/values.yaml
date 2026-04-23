@@ -8,6 +8,7 @@ cockroachdb:
   useOperator: false  # Use custom StatefulSet instead of CrdbCluster CRD
   name: cockroachdb
   replicaCount: 3
+  initScriptUrl: "https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops/-/raw/staging/charts/database/scripts/init.sh"
 
   image:
     repository: cockroachdb/cockroach
