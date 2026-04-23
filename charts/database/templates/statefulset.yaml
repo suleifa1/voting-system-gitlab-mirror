@@ -12,7 +12,10 @@ metadata:
 spec:
   serviceName: {{ .Values.cockroachdb.name }}
   replicas: {{ .Values.cockroachdb.replicaCount }}
-  podManagementPolicy: Parallel
+  podManagementPolicy: OrderedReady
+  volumeClaimRetentionPolicy:
+    whenDeleted: Delete
+    whenScaled: Delete
   selector:
     matchLabels:
       app: {{ .Values.cockroachdb.name }}
@@ -58,7 +61,16 @@ spec:
           - |
             set -e
             POD_NAME=$(hostname)
+            POD_ORDINAL=${POD_NAME##*-}
             CLUSTER_FQDN="{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
+            
+            # Первый pod (ordinal 0) не джойнится ни к кому
+            if [ "$POD_ORDINAL" -eq "0" ]; then
+              JOIN_FLAG=""
+            else
+              # Остальные джойнятся только к первому
+              JOIN_FLAG="--join={{ .Values.cockroachdb.name }}-0.${CLUSTER_FQDN}:26257"
+            fi
             
             exec /cockroach/cockroach start \
               --insecure \
@@ -69,7 +81,7 @@ spec:
               --cache=25% \
               --max-sql-memory=25% \
               --store=/cockroach/cockroach-data \
-              --join={{ .Values.cockroachdb.name }}-0.${CLUSTER_FQDN}:26257,{{ .Values.cockroachdb.name }}-1.${CLUSTER_FQDN}:26257,{{ .Values.cockroachdb.name }}-2.${CLUSTER_FQDN}:26257
+              $JOIN_FLAG
         livenessProbe:
           httpGet:
             path: /health
