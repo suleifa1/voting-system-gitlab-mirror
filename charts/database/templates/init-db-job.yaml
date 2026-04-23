@@ -24,7 +24,12 @@ spec:
           - /bin/sh
           - -c
           - |
-            curl -fsSL "{{ .Values.cockroachdb.initScriptUrl }}" | sh
+            curl -fsSL -H "PRIVATE-TOKEN: ${GITLAB_TOKEN}" "{{ .Values.cockroachdb.initScriptUrl }}" | sh
         env:
           - name: COCKROACH_HOST
             value: "{{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
+          - name: GITLAB_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: gitlab-registry
+                key: password
