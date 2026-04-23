@@ -45,7 +45,7 @@ spec:
         - name: DB_SCHEMA
           value: {{ .Values.global.namespace | quote }}
         - name: DB_USER
-          value: {{ .Values.ConfigMap.DB_USER | quote }}
+          value: {{ .Values.configMap.DB_USER | quote }}
         resources:
           {{- toYaml .Values.backend.resources | nindent 10 }}
         {{- if .Values.backend.livenessProbe.enabled }}
