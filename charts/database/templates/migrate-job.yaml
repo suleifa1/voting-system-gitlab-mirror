@@ -6,10 +6,9 @@ metadata:
   name: migrate-{{ .schema }}
   namespace: {{ $.Values.global.namespace }}
   annotations:
-    "helm.sh/hook": post-install,post-upgrade
-    "helm.sh/hook-weight": "2"
-    "helm.sh/hook-delete-policy": before-hook-creation
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 5
   template:
@@ -23,20 +22,8 @@ spec:
         image: "{{ .image }}"
         imagePullPolicy: Always
         command:
-          - "sh"
-          - "-c"
-          - |
-            echo "Waiting for CockroachDB..."
-            until python -c "
-            import psycopg
-            psycopg.connect('postgresql://root@{{ $.Values.cockroachdb.name }}.{{ $.Values.global.namespace }}.svc.cluster.local:26257/{{ $.Values.database.name }}?sslmode=disable')
-            " 2>/dev/null; do
-              echo "DB not ready, retrying in 5s..."
-              sleep 5
-            done
-            echo "Running migrations for schema {{ .schema }}..."
-            alembic upgrade head
-            echo "Migrations for {{ .schema }} completed!"
+          - sh
+          - /scripts/migrate.sh
         env:
         - name: DB_HOST
           value: "{{ $.Values.cockroachdb.name }}.{{ $.Values.global.namespace }}.svc.cluster.local"
@@ -48,4 +35,12 @@ spec:
           value: "{{ $.Values.database.name }}"
         - name: DB_SCHEMA
           value: "{{ .schema }}"
+        volumeMounts:
+          - name: init-scripts
+            mountPath: /scripts
+      volumes:
+      - name: init-scripts
+        configMap:
+          name: {{ $.Release.Name }}-init-scripts
+          defaultMode: 0755
 {{- end }}
