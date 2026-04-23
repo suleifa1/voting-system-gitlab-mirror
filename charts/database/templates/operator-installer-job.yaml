@@ -1,0 +1,61 @@
+{{- if .Values.operator.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: install-cockroach-operator
+  namespace: {{ .Values.operator.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/hook: PreSync
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      serviceAccountName: cockroach-operator-installer
+      restartPolicy: OnFailure
+      containers:
+      - name: installer
+        image: bitnami/kubectl:latest
+        command:
+          - /bin/sh
+          - -c
+          - |
+            set -e
+            echo "Installing CockroachDB Operator..."
+            kubectl apply -f https://raw.githubusercontent.com/cockroachdb/cockroach-operator/{{ .Values.operator.version }}/install/operator.yaml
+            
+            echo "Waiting for operator deployment..."
+            kubectl rollout status deployment/cockroach-operator-manager \
+              -n cockroach-operator-system \
+              --timeout=300s
+            
+            echo "✅ CockroachDB Operator installed successfully"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cockroach-operator-installer
+  namespace: {{ .Values.operator.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cockroach-operator-installer
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cockroach-operator-installer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cockroach-operator-installer
+subjects:
+  - kind: ServiceAccount
+    name: cockroach-operator-installer
+    namespace: {{ .Values.operator.namespace }}
+{{- end }}
