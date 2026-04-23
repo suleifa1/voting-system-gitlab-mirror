@@ -17,7 +17,7 @@ backend:
       cpu: "100m"
     limits:
       memory: "256Mi"
-      cpu: "250m"
+      cpu: "1"
 
 frontend:
   replicaCount: 1  # Single replica for dev
