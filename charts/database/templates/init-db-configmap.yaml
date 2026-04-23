@@ -8,7 +8,7 @@ data:
     #!/bin/sh
     set -eu
 
-    HOST="{{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
+    HOST="{{ .Values.cockroachdb.name }}.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
 
     echo "==> Waiting for CockroachDB node to be reachable at ${HOST}..."
 
