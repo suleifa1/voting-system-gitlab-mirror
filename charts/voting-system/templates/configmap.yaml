@@ -19,6 +19,3 @@ data:
   # Frontend
   NODE_ENV: {{ .Values.frontend.env.NODE_ENV | quote }}
   NEXT_PUBLIC_API_URL: {{ .Values.frontend.env.NEXT_PUBLIC_API_URL | quote }}
-  
-  # CockroachDB
-  COCKROACH_DATABASE: {{ .Values.configMap.COCKROACH_DATABASE | quote }}
