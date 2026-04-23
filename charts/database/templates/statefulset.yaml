@@ -82,7 +82,7 @@ spec:
               --max-sql-memory $(expr $MEMORY_LIMIT_MIB / 4)MiB
         readinessProbe:
           httpGet:
-            path: /health?ready=1
+            path: /health
             port: 8080
             scheme: HTTP
           initialDelaySeconds: 10
