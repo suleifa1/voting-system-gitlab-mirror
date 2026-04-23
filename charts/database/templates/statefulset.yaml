@@ -61,17 +61,11 @@ spec:
           - |
             set -e
             POD_NAME=$(hostname)
-            POD_ORDINAL=${POD_NAME##*-}
             CLUSTER_FQDN="{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
             
-            # Первый под (ordinal 0) стартует без --join, создаёт кластер
-            # Остальные джойнятся к первому
-            if [ "$POD_ORDINAL" -eq "0" ]; then
-              JOIN_FLAG=""
-            else
-              JOIN_FLAG="--join={{ .Values.cockroachdb.name }}-0.${CLUSTER_FQDN}:26257"
-            fi
-            
+            # Все поды используют --join на headless service
+            # Это работает: DNS резолвится во все живые поды
+            # Первый под найдет себя, остальные найдут первого + себя
             exec /cockroach/cockroach start \
               --insecure \
               --listen-addr=:26257 \
@@ -81,7 +75,7 @@ spec:
               --cache=25% \
               --max-sql-memory=25% \
               --store=/cockroach/cockroach-data \
-              $JOIN_FLAG
+              --join=${CLUSTER_FQDN}:26257
         livenessProbe:
           httpGet:
             path: /health
