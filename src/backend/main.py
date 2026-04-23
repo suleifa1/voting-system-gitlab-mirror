@@ -14,8 +14,6 @@ from sqlalchemy import text
 async def lifespan(app: FastAPI):
     # Startup
     print("🚀 Application startup")
-    # Instrument Prometheus metrics on startup
-    Instrumentator().instrument(app).expose(app)
     yield
     # Shutdown  
     print("🛑 Application shutdown")
@@ -27,6 +25,9 @@ main_app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+# Instrument Prometheus metrics BEFORE adding middleware or routers
+Instrumentator().instrument(main_app).expose(main_app)
 
 main_app.add_middleware(
     CORSMiddleware,
