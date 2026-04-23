@@ -44,6 +44,8 @@ spec:
           value: {{ .Values.backend.env.PYTHONPATH | quote }}
         - name: DB_SCHEMA
           value: {{ .Values.global.namespace | quote }}
+        - name: DB_USER
+          value: {{ .Values.ConfigMap.DB_USER | quote }}
         resources:
           {{- toYaml .Values.backend.resources | nindent 10 }}
         {{- if .Values.backend.livenessProbe.enabled }}
