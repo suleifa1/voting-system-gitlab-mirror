@@ -1,0 +1,25 @@
+{{- if .Values.operator.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cockroach-operator-kustomization
+  namespace: {{ .Values.operator.namespace }}
+data:
+  kustomization.yaml: |
+    apiVersion: kustomize.config.k8s.io/v1beta1
+    kind: Kustomization
+    
+    namespace: {{ .Values.operator.namespace }}
+    
+    resources:
+      - https://raw.githubusercontent.com/cockroachdb/cockroach-operator/{{ .Values.operator.version }}/install/operator.yaml
+    
+    patches:
+      - target:
+          kind: Deployment
+          name: cockroach-operator-manager
+        patch: |-
+          - op: replace
+            path: /spec/replicas
+            value: {{ .Values.operator.replicas }}
+{{- end }}
