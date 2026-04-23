@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cockroachdb
+  name: cockroachdb-cluster
   namespace: argocd
 spec:
   project: default
@@ -11,9 +11,6 @@ spec:
     path: charts/database
     helm:
       values: |
-        operator:
-          enabled: true
-          replicas: 2
         cockroachdb:
           enabled: true
           useOperator: true
@@ -23,7 +20,7 @@ spec:
     namespace: database
   syncPolicy:
     automated:
-      prune: false  # Never auto-delete database
+      prune: false
       selfHeal: true
     syncOptions:
       - CreateNamespace=true

@@ -3,15 +3,9 @@ global:
   imagePullSecrets:
   - name: gitlab-registry
 
-operator:
-  enabled: true
-  namespace: cockroach-operator-system
-  version: v2.14.0
-  replicas: 2
-
 cockroachdb:
   enabled: true
-  useOperator: true  # Use CrdbCluster CRD instead of StatefulSet
+  useOperator: true  # Use CrdbCluster CRD (требует установленного оператора)
   name: cockroachdb
   replicaCount: 3
 
