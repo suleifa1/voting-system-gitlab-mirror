@@ -122,7 +122,6 @@ ingress:
   #      - voting.local
 # ConfigMap data
 configMap:
-  COCKROACH_DATABASE: "poll_app"
   DB_NAME: "poll_app"
   DB_PORT: "26257"
   DB_HOST: "cockroachdb.database.svc.cluster.local"

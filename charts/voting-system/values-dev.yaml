@@ -39,6 +39,7 @@ frontend:
     
 configMap:
   DB_USER: "app_dev"
+  DB_SCHEMA: "dev"
 
 ingress:
   hosts:
