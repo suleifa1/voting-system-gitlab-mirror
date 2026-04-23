@@ -51,6 +51,7 @@ async def health_check():
     from src.database.connection import engine
     from sqlalchemy import text
     
+    
     db_status = "unknown"
     try:
         async with engine.connect() as conn:
