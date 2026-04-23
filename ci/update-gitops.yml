@@ -1,0 +1,81 @@
+# =====================================
+# JOB 5: Update GitOps Files (Dev)
+# =====================================
+update-gitops-dev:
+  stage: update-gitops
+  image: alpine:3.17
+  only:
+    refs:
+      - dev
+  needs:
+    - job: build-backend
+      optional: true
+    - job: build-frontend
+      optional: true
+
+  before_script:
+    - apk add --no-cache git
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="dev-${SHORT_SHA}"
+    - |
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+        echo "Updating backend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-dev.sh backend "$IMAGE_TAG"
+      else
+        echo "Backend not changed, skipping"
+      fi
+    - |
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+        echo "Updating frontend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-dev.sh frontend "$IMAGE_TAG"
+      else
+        echo "Frontend not changed, skipping"
+      fi
+
+  artifacts:
+    paths:
+      - charts/voting-system/values-dev.yaml
+    expire_in: 10 min
+
+# =====================================
+# JOB 6: Update GitOps Files (Staging)
+# =====================================
+update-gitops-staging:
+  stage: update-gitops
+  image: alpine:3.17
+  only:
+    refs:
+      - staging
+  needs:
+    - job: build-backend
+      optional: true
+    - job: build-frontend
+      optional: true
+
+  before_script:
+    - apk add --no-cache git
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="staging-${SHORT_SHA}"
+    - |
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+        echo "Updating backend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-staging.sh backend "$IMAGE_TAG"
+      else
+        echo "Backend not changed, skipping"
+      fi
+    - |
+      if git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+        echo "Updating frontend tag to $IMAGE_TAG"
+        ./scripts/update-image-tag-staging.sh frontend "$IMAGE_TAG"
+      else
+        echo "Frontend not changed, skipping"
+      fi
+
+  artifacts:
+    paths:
+      - charts/voting-system/values-staging.yaml
+    expire_in: 10 min
