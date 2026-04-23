@@ -12,7 +12,9 @@ metadata:
 spec:
   serviceName: {{ .Values.cockroachdb.name }}
   replicas: {{ .Values.cockroachdb.replicaCount }}
-  podManagementPolicy: OrderedReady
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
   volumeClaimRetentionPolicy:
     whenDeleted: Delete
     whenScaled: Delete
@@ -57,40 +59,23 @@ spec:
           value: {{ .Values.cockroachdb.env.COCKROACH_CHANNEL | quote }}
         command:
           - /bin/bash
-          - -c
+          - -ecx
           - |
-            set -e
-            POD_NAME=$(hostname)
-            CLUSTER_FQDN="{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
-            
-            # Все поды используют --join на headless service
-            # Это работает: DNS резолвится во все живые поды
-            # Первый под найдет себя, остальные найдут первого + себя
             exec /cockroach/cockroach start \
+              --logtostderr \
               --insecure \
-              --listen-addr=:26257 \
-              --sql-addr=:26257 \
-              --advertise-addr=${POD_NAME}.${CLUSTER_FQDN}:26257 \
-              --http-addr=0.0.0.0:8080 \
+              --advertise-host $(hostname).{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
+              --http-addr 0.0.0.0 \
+              --join {{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-1.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-2.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
               --cache=25% \
-              --max-sql-memory=25% \
-              --store=/cockroach/cockroach-data \
-              --join=${CLUSTER_FQDN}:26257
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 60
-          periodSeconds: 10
-          timeoutSeconds: 5
-          failureThreshold: 3
+              --max-sql-memory=25%
         readinessProbe:
           httpGet:
-            path: /health
+            path: /health?ready=1
             port: 8080
-          initialDelaySeconds: 30
+            scheme: HTTP
+          initialDelaySeconds: 10
           periodSeconds: 5
-          timeoutSeconds: 3
           failureThreshold: 2
         volumeMounts:
         - name: datadir

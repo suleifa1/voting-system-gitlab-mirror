@@ -8,6 +8,7 @@ metadata:
     app: {{ .Values.cockroachdb.name }}
   annotations:
     argocd.argoproj.io/sync-wave: "0"
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
 spec:
   clusterIP: None
   publishNotReadyAddresses: true
