@@ -1,4 +1,24 @@
-{{- if .Values.cockroachdb.enabled }}
+{{- if and .Values.cockroachdb.enabled (not .Values.cockroachdb.useOperator) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.cockroachdb.name }}-public
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: {{ .Values.cockroachdb.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  ports:
+  - port: 26257
+    targetPort: 26257
+    name: grpc
+  - port: 8080
+    targetPort: 8080
+    name: http
+  selector:
+    app: {{ .Values.cockroachdb.name }}
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -6,23 +26,22 @@ metadata:
   namespace: {{ .Values.global.namespace }}
   labels:
     app: {{ .Values.cockroachdb.name }}
-    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
-    release: {{ .Release.Name }}
   annotations:
     argocd.argoproj.io/sync-wave: "0"
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+    prometheus.io/scrape: "true"
+    prometheus.io/path: "_status/vars"
+    prometheus.io/port: "8080"
 spec:
-  type: {{ .Values.cockroachdb.service.type }}
-  clusterIP: None  # Headless service for StatefulSet
-  ports:
-  - port: {{ .Values.cockroachdb.service.grpcPort }}
-    targetPort: {{ .Values.cockroachdb.service.grpcPort }}
-    protocol: TCP
-    name: grpc
-  - port: {{ .Values.cockroachdb.service.httpPort }}
-    targetPort: {{ .Values.cockroachdb.service.httpPort }}
-    protocol: TCP
-    name: http
+  clusterIP: None
+  publishNotReadyAddresses: true
   selector:
     app: {{ .Values.cockroachdb.name }}
-    release: {{ .Release.Name }}
+  ports:
+  - port: 26257
+    targetPort: 26257
+    name: grpc
+  - port: 8080
+    targetPort: 8080
+    name: http
 {{- end }}

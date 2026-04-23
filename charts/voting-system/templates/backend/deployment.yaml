@@ -8,22 +8,27 @@ metadata:
     app: {{ .Values.backend.name }}
     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
     release: {{ .Release.Name }}
+    version: {{ .Values.backend.image.tag }}
 spec:
   replicas: {{ .Values.backend.replicaCount }}
   selector:
     matchLabels:
       app: {{ .Values.backend.name }}
       release: {{ .Release.Name }}
+      version: {{ .Values.backend.image.tag }}
   template:
     metadata:
       labels:
         app: {{ .Values.backend.name }}
         release: {{ .Release.Name }}
+        version: {{ .Values.backend.image.tag }}
+      annotations:
+        # Enable Istio DNS Proxying so ServiceEntry hostnames are resolvable via Envoy
+        proxy.istio.io/config: |
+          proxyMetadata:
+            ISTIO_META_DNS_CAPTURE: "true"
+            ISTIO_META_DNS_AUTO_ALLOCATE: "true"
     spec:
-      {{- if .Values.global.imagePullSecrets }}
-      imagePullSecrets:
-        {{- toYaml .Values.global.imagePullSecrets | nindent 8 }}
-      {{- end }}
       containers:
       - name: {{ .Values.backend.name }}
         image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
@@ -44,6 +49,8 @@ spec:
         env:
         - name: PYTHONPATH
           value: {{ .Values.backend.env.PYTHONPATH | quote }}
+        - name: DB_SCHEMA
+          value: {{ .Values.global.namespace | quote }}
         resources:
           {{- toYaml .Values.backend.resources | nindent 10 }}
         {{- if .Values.backend.livenessProbe.enabled }}

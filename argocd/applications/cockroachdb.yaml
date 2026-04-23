@@ -3,37 +3,24 @@ kind: Application
 metadata:
   name: cockroachdb
   namespace: argocd
-  labels:
-    app: cockroachdb
 spec:
   project: default
-
   source:
     repoURL: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git
-    targetRevision: dev
+    targetRevision: staging
     path: charts/database
     helm:
-      valueFiles:
-        - values.yaml
-
+      values: |
+        cockroachdb:
+          enabled: true
+          useOperator: false
+          replicaCount: 3
   destination:
     server: https://kubernetes.default.svc
     namespace: database
-
   syncPolicy:
     automated:
-      prune: true
+      prune: false
       selfHeal: true
-      allowEmpty: false
     syncOptions:
       - CreateNamespace=true
-      - PrunePropagationPolicy=foreground
-      - PruneLast=true
-    retry:
-      limit: 5
-      backoff:
-        duration: 5s
-        factor: 2
-        maxDuration: 3m
-
-  revisionHistoryLimit: 10

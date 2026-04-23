@@ -1,0 +1,16 @@
+{{- if and .Values.cockroachdb.enabled (not .Values.cockroachdb.useOperator) }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Values.cockroachdb.name }}-budget
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: {{ .Values.cockroachdb.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.cockroachdb.name }}
+  maxUnavailable: 1
+{{- end }}

@@ -103,3 +103,5 @@ text/
 config/
 !config/README.md
 .devcontainer
+
+text
