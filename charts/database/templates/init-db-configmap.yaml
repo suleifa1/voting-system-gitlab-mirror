@@ -6,14 +6,14 @@ metadata:
 data:
   init.sh: |
     #!/bin/sh
-    set -eu
+    set -u
 
     HOST="{{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
 
     echo "==> Waiting for CockroachDB node to be reachable at ${HOST}..."
 
     while true; do
-      output=$(/cockroach/cockroach init --insecure --host="${HOST}" 2>&1)
+      output=$(/cockroach/cockroach init --insecure --host="${HOST}" 2>&1) || true
       exit_code=$?
 
       if [ ${exit_code} -eq 0 ]; then
