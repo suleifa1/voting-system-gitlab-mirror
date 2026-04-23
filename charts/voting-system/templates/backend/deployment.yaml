@@ -21,12 +21,6 @@ spec:
         app: {{ .Values.backend.name }}
         release: {{ .Release.Name }}
         version: {{ .Values.backend.image.tag }}
-      annotations:
-        # Enable Istio DNS Proxying so ServiceEntry hostnames are resolvable via Envoy
-        proxy.istio.io/config: |
-          proxyMetadata:
-            ISTIO_META_DNS_CAPTURE: "true"
-            ISTIO_META_DNS_AUTO_ALLOCATE: "true"
     spec:
       containers:
       - name: {{ .Values.backend.name }}
