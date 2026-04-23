@@ -23,11 +23,28 @@ spec:
           - "sh"
           - "-c"
           - |
-            echo "Waiting for CockroachDB to be ready..."
-            until cockroach sql --insecure --host={{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local --execute="SELECT 1;" 2>/dev/null; do
-              echo "CockroachDB not ready, retrying in 5s..."
+            echo "Waiting for CockroachDB cluster to be ready..."
+            READY=false
+            for i in {1..60}; do
+              if cockroach sql --insecure --host={{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local --execute="SELECT 1;" 2>/dev/null; then
+                echo "✅ CockroachDB is ready"
+                READY=true
+                break
+              fi
+              echo "⏳ Waiting... ($i/60)"
               sleep 5
             done
+
+            if [ "$READY" = false ]; then
+              echo "❌ CockroachDB failed to start"
+              exit 1
+            fi
+
+            # Initialize cluster if not already initialized
+            echo "Initializing cluster..."
+            cockroach init --insecure --host=cockroachdb-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local 2>&1 || echo "Cluster already initialized"
+
+            sleep 5
 
             echo "Creating database {{ .Values.database.name }}..."
             cockroach sql --insecure \
