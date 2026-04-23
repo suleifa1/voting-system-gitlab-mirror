@@ -58,6 +58,16 @@ spec:
         env:
         - name: COCKROACH_CHANNEL
           value: {{ .Values.cockroachdb.env.COCKROACH_CHANNEL | quote }}
+        - name: GOMAXPROCS
+          valueFrom:
+            resourceFieldRef:
+              resource: limits.cpu
+              divisor: "1"
+        - name: MEMORY_LIMIT_MIB
+          valueFrom:
+            resourceFieldRef:
+              resource: limits.memory
+              divisor: "1Mi"
         command:
           - /bin/bash
           - -ecx
@@ -68,8 +78,8 @@ spec:
               --advertise-host $(hostname).{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
               --http-addr 0.0.0.0 \
               --join {{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-1.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-2.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
-              --cache=25% \
-              --max-sql-memory=25%
+              --cache $(expr $MEMORY_LIMIT_MIB / 4)MiB \
+              --max-sql-memory $(expr $MEMORY_LIMIT_MIB / 4)MiB
         readinessProbe:
           httpGet:
             path: /health?ready=1

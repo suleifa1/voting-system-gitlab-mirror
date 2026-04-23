@@ -2,6 +2,26 @@
 apiVersion: v1
 kind: Service
 metadata:
+  name: {{ .Values.cockroachdb.name }}-public
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: {{ .Values.cockroachdb.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  ports:
+  - port: 26257
+    targetPort: 26257
+    name: grpc
+  - port: 8080
+    targetPort: 8080
+    name: http
+  selector:
+    app: {{ .Values.cockroachdb.name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: {{ .Values.cockroachdb.name }}
   namespace: {{ .Values.global.namespace }}
   labels:
@@ -9,6 +29,9 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "0"
     service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+    prometheus.io/scrape: "true"
+    prometheus.io/path: "_status/vars"
+    prometheus.io/port: "8080"
 spec:
   clusterIP: None
   publishNotReadyAddresses: true
@@ -17,10 +40,8 @@ spec:
   ports:
   - port: 26257
     targetPort: 26257
-    protocol: TCP
     name: grpc
   - port: 8080
     targetPort: 8080
-    protocol: TCP
     name: http
 {{- end }}
