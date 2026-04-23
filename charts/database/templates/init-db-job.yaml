@@ -8,7 +8,6 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 5
-  ttlSecondsAfterFinished: 300
   template:
     metadata:
       annotations:
@@ -24,15 +23,15 @@ spec:
           - /bin/bash
           - -c
           - |
-            until true; do
+            while true; do
               output=$(/cockroach/cockroach init --insecure --host={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local 2>&1)
               exit_code=$?
               if [ $exit_code -eq 0 ]; then
                 echo "Cluster initialized successfully!"
-                break
+                exit 0
               elif echo "$output" | grep -q "already been initialized"; then
                 echo "Cluster was already initialized, skipping."
-                break
+                exit 0
               else
                 echo "Waiting for CockroachDB to be ready... ($output)"
                 sleep 5
