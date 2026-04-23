@@ -38,7 +38,7 @@ frontend:
     NODE_ENV: "development"
     
 configMap:
-  DB_USER: "app_dev"
+  DB_USER: "app_user"
 
 ingress:
   hosts:
