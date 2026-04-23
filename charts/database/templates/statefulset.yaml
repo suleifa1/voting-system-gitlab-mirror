@@ -77,6 +77,7 @@ spec:
               --insecure \
               --advertise-host $(hostname -f) \
               --http-addr 0.0.0.0 \
+              --max-offset=1s \
               --join {{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-1.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local,{{ .Values.cockroachdb.name }}-2.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local \
               --cache $(expr $MEMORY_LIMIT_MIB / 4)MiB \
               --max-sql-memory $(expr $MEMORY_LIMIT_MIB / 4)MiB
