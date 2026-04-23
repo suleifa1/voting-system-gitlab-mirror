@@ -24,21 +24,5 @@ spec:
         command:
           - /cockroach/cockroach
           - init
+          - --insecure
           - --host={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local
-          - --certs-dir=/cockroach/cockroach-certs
-        volumeMounts:
-          - name: client-certs
-            mountPath: /cockroach/cockroach-certs
-      volumes:
-        - name: client-certs
-          projected:
-            sources:
-              - secret:
-                  name: {{ .Values.cockroachdb.name }}-root
-                  items:
-                    - key: ca.crt
-                      path: ca.crt
-                    - key: tls.crt
-                      path: client.root.crt
-                    - key: tls.key
-                      path: client.root.key
