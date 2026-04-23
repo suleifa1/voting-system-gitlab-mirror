@@ -4,9 +4,8 @@ metadata:
   name: {{ .Release.Name }}-init
   namespace: {{ .Values.global.namespace }}
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
-    argocd.argoproj.io/hook: PostSync
-    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 5
   ttlSecondsAfterFinished: 300
@@ -22,7 +21,12 @@ spec:
         image: "{{ .Values.cockroachdb.image.repository }}:{{ .Values.cockroachdb.image.tag }}"
         imagePullPolicy: IfNotPresent
         command:
-          - /cockroach/cockroach
-          - init
-          - --insecure
-          - --host={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local
+          - /bin/bash
+          - -c
+          - |
+            # Ждём пока хотя бы один под станет доступен
+            until /cockroach/cockroach init --insecure --host={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local; do
+              echo "Waiting for CockroachDB to be ready for init..."
+              sleep 5
+            done
+            echo "Cluster initialized successfully!"
