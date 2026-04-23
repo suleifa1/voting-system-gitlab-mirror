@@ -4,7 +4,7 @@ metadata:
   name: {{ .Release.Name }}-init
   namespace: {{ .Values.global.namespace }}
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "2"
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 5
@@ -24,9 +24,17 @@ spec:
           - /bin/bash
           - -c
           - |
-            # Ждём пока хотя бы один под станет доступен
-            until /cockroach/cockroach init --insecure --host={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local; do
-              echo "Waiting for CockroachDB to be ready for init..."
-              sleep 5
+            until true; do
+              output=$(/cockroach/cockroach init --insecure --host={{ .Values.cockroachdb.name }}-0.{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local 2>&1)
+              exit_code=$?
+              if [ $exit_code -eq 0 ]; then
+                echo "Cluster initialized successfully!"
+                break
+              elif echo "$output" | grep -q "already been initialized"; then
+                echo "Cluster was already initialized, skipping."
+                break
+              else
+                echo "Waiting for CockroachDB to be ready... ($output)"
+                sleep 5
+              fi
             done
-            echo "Cluster initialized successfully!"
