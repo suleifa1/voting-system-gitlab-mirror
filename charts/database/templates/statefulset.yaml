@@ -12,7 +12,7 @@ metadata:
 spec:
   serviceName: {{ .Values.cockroachdb.name }}
   replicas: {{ .Values.cockroachdb.replicaCount }}
-  podManagementPolicy: Parallel
+  podManagementPolicy: OrderedReady
   volumeClaimRetentionPolicy:
     whenDeleted: Delete
     whenScaled: Delete
@@ -61,9 +61,17 @@ spec:
           - |
             set -e
             POD_NAME=$(hostname)
+            POD_ORDINAL=${POD_NAME##*-}
             CLUSTER_FQDN="{{ .Values.cockroachdb.name }}.{{ .Values.global.namespace }}.svc.cluster.local"
             
-            # Все поды джойнятся к headless service - он резолвится во все поды
+            # Первый под (ordinal 0) стартует без --join, создаёт кластер
+            # Остальные джойнятся к первому
+            if [ "$POD_ORDINAL" -eq "0" ]; then
+              JOIN_FLAG=""
+            else
+              JOIN_FLAG="--join={{ .Values.cockroachdb.name }}-0.${CLUSTER_FQDN}:26257"
+            fi
+            
             exec /cockroach/cockroach start \
               --insecure \
               --listen-addr=:26257 \
@@ -73,7 +81,7 @@ spec:
               --cache=25% \
               --max-sql-memory=25% \
               --store=/cockroach/cockroach-data \
-              --join=${CLUSTER_FQDN}:26257
+              $JOIN_FLAG
         livenessProbe:
           httpGet:
             path: /health
