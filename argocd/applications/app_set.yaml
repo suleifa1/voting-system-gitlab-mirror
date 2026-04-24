@@ -7,7 +7,6 @@ spec:
   goTemplate: true
   goTemplateOptions:
     - missingkey=error
-
   generators:
     # ── dev & staging: auto sync ─────────────────────────────────────────
     - list:
@@ -21,7 +20,8 @@ spec:
             branch: staging
             namespace: staging
             valueFile: values-staging.yaml
-      template:
+  
+  template:
         metadata:
           name: "voting-system-{{ .env }}-gitlab"
           namespace: argocd
@@ -54,11 +54,3 @@ spec:
                 duration: 5s
                 factor: 2
                 maxDuration: 3m
-
-  # template:
-  #   metadata:
-  #     name: placeholder
-  #   spec:
-  #     project: default
-  #     destination:
-  #       server: https://kubernetes.default.svc
