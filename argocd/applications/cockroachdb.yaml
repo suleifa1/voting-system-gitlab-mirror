@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cockroachdb
+  namespace: argocd
+  labels:
+    component: database
+    source: gitlab
+spec:
+  project: default
+  source:
+    repoURL: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git
+    targetRevision: ArgoHelm
+    path: charts/database
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: database
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
