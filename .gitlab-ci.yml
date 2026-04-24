@@ -4,7 +4,6 @@ stages:
   - test
   - build
   - update-gitops
-  - commit-gitops
   - promote
 
 variables:
@@ -22,5 +21,4 @@ include:
   - local: 'ci/test.yml'
   - local: 'ci/build.yml'
   - local: 'ci/update-gitops.yml'
-  - local: 'ci/commit-gitops.yml'
   - local: 'ci/promote.yml'
