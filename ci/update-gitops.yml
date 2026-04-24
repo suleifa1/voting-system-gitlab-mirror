@@ -44,8 +44,7 @@ update-gitops-dev:
     # Коммитим и пушим в ArgoHelm
     - git add charts/voting-system/values-dev.yaml || true
     - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
-    - git fetch origin ArgoHelm
-    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:ArgoHelm --force-with-lease || true
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git --force-with-lease || true
 
   artifacts:
     paths:
@@ -98,8 +97,7 @@ update-gitops-staging:
     # Коммитим и пушим в ArgoHelm
     - git add charts/voting-system/values-staging.yaml || true
     - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
-    - git fetch origin ArgoHelm
-    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:ArgoHelm --force-with-lease || true
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git --force-with-lease || true
 
   artifacts:
     paths:

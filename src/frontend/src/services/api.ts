@@ -8,7 +8,6 @@ import {
   SurveyResults,
 } from './types';
 
-// basePath is set at build time via NEXT_PUBLIC_BASE_PATH
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const API_BASE_URL = `${BASE_PATH}/api`;
 
