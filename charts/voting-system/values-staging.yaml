@@ -5,11 +5,19 @@ global:
   namespace: staging
 
 backend:
-  replicaCount: 2
+  replicaCount: 3
   
   image:
     tag: staging-24bfbc7
     pullPolicy: Always
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
 
 frontend:
   replicaCount: 2
@@ -20,6 +28,10 @@ frontend:
 
 configMap:
   DB_USER: "app_staging"
+  DB_SCHEMA: "staging"
+  DB_NAME: "poll_app"
+  DB_PORT: "26257"
+  DB_HOST: "cockroachdb.database.svc.cluster.local"
 
 ingress:
   className: "nginx-staging"

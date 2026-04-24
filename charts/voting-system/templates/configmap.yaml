@@ -15,10 +15,9 @@ data:
   DB_HOST: {{ .Values.configMap.DB_HOST | quote }}
   DB_PORT: {{ .Values.configMap.DB_PORT | quote }}
   DB_NAME: {{ .Values.configMap.DB_NAME | quote }}
+  DB_USER: {{ .Values.configMap.DB_USER | quote }}
+  DB_SCHEMA: {{ .Values.configMap.DB_SCHEMA | quote }}
   
   # Frontend
   NODE_ENV: {{ .Values.frontend.env.NODE_ENV | quote }}
   NEXT_PUBLIC_API_URL: {{ .Values.frontend.env.NEXT_PUBLIC_API_URL | quote }}
-  
-  # CockroachDB
-  COCKROACH_DATABASE: {{ .Values.configMap.COCKROACH_DATABASE | quote }}

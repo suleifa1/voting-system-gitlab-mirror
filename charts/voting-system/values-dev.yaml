@@ -8,7 +8,7 @@ backend:
   replicaCount: 1  # Single replica for dev
   
   image:
-    tag: dev-7b3e74d
+    tag: dev-93d909c
     pullPolicy: Always
   
   resources:
@@ -16,14 +16,14 @@ backend:
       memory: "128Mi"
       cpu: "100m"
     limits:
-      memory: "256Mi"
-      cpu: "250m"
+      memory: "512Mi"
+      cpu: "500m"
 
 frontend:
   replicaCount: 1  # Single replica for dev
   
   image:
-    tag: dev-cdbb650
+    tag: dev-175b65f
     pullPolicy: Always
   
   resources:
@@ -39,6 +39,10 @@ frontend:
     
 configMap:
   DB_USER: "app_dev"
+  DB_SCHEMA: "dev"
+  DB_NAME: "poll_app"
+  DB_PORT: "26257"
+  DB_HOST: "cockroachdb.database.svc.cluster.local"
 
 ingress:
   hosts:

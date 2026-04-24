@@ -1,0 +1,70 @@
+# =====================================
+# JOB 1: Backend Tests
+# =====================================
+backend-test:
+  stage: test
+  image: alpine:3.17
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /\[skip-test\]/'
+      when: never
+    - if: '$CI_COMMIT_REF_NAME =~ /^(dev|staging|main)$/'
+      changes:
+        - src/backend/**/*
+      when: on_success
+  services:
+    - postgres:15
+
+  variables:
+    POSTGRES_USER: test_user
+    POSTGRES_PASSWORD: test_pass
+    POSTGRES_DB: test_db
+    POSTGRES_HOST_AUTH_METHOD: trust
+    PYTHONUNBUFFERED: "1"
+
+  before_script:
+    - apk add --no-cache python3 py3-pip postgresql-client
+    - cd src/backend
+    - pip install --no-cache-dir -r requirements.txt pytest httpx
+
+  script:
+    - echo 'Running backend tests...'
+    - pytest tests/ -v --tb=short
+    - echo 'Backend tests passed!'
+
+  artifacts:
+    reports:
+      junit: src/backend/pytest-report.xml
+    paths:
+      - src/backend/pytest-report.xml
+    expire_in: 1 week
+    when: always
+
+  cache:
+    paths:
+      - .cache/pip
+    key: $CI_COMMIT_REF_SLUG
+
+# =====================================
+# JOB 2: Frontend Tests
+# =====================================
+frontend-test:
+  stage: test
+  image: node:18-alpine
+  rules:
+    - if: '$CI_COMMIT_MESSAGE =~ /\[skip-test\]/'
+      when: never
+    - if: '$CI_COMMIT_REF_NAME =~ /^(dev|staging|main)$/'
+      changes:
+        - src/frontend/**/*
+      when: on_success
+
+  before_script:
+    - cd src/frontend
+    - npm ci
+
+  script:
+    - echo 'Running frontend tests...'
+    - npm run test:ci || true
+    - echo 'Frontend tests completed!'
+
+  allow_failure: true

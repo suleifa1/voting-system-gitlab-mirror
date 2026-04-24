@@ -15,6 +15,10 @@ spec:
     targetPort: {{ .Values.frontend.service.targetPort }}
     protocol: TCP
     name: http
+  - port: 9090
+    targetPort: 3000
+    protocol: TCP
+    name: metrics
   selector:
     app: {{ .Values.frontend.name }}
     release: {{ .Release.Name }}

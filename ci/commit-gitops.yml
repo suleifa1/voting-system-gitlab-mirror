@@ -1,0 +1,51 @@
+# =====================================
+# JOB 6c: Commit and Push Changes (Dev)
+# =====================================
+commit-gitops-dev:
+  stage: commit-gitops
+  image: alpine:3.17
+  only:
+    refs:
+      - dev
+  needs:
+    - job: update-gitops-dev
+      optional: true
+    - job: update-gitops-dev-frontend
+      optional: true
+
+  before_script:
+    - apk add --no-cache git
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "ci@gitlab.local"
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="dev-${SHORT_SHA}"
+    - git add charts/voting-system/values-dev.yaml || true
+    - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:dev
+
+# =====================================
+# JOB 6d: Commit and Push Changes (Staging)
+# =====================================
+commit-gitops-staging:
+  stage: commit-gitops
+  image: alpine:3.17
+  only:
+    refs:
+      - staging
+  needs:
+    - job: update-gitops-staging
+      optional: true
+
+  before_script:
+    - apk add --no-cache git
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "ci@gitlab.local"
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="staging-${SHORT_SHA}"
+    - git add charts/voting-system/values-staging.yaml || true
+    - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:staging

@@ -1,14 +1,12 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from src.api.auth import router as auth_router
 from src.api.polls import router as polls_router  
 from src.api.admin import router as admin_router
 from src.api.surveys import router as surveys_router
 from src.database import create_tables
-
-
-"""Health check endpoint with database connectivity test"""
 from src.database.connection import engine
 from sqlalchemy import text
 
@@ -27,6 +25,9 @@ main_app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+# Instrument Prometheus metrics BEFORE adding middleware or routers
+Instrumentator().instrument(main_app).expose(main_app)
 
 main_app.add_middleware(
     CORSMiddleware,
@@ -51,6 +52,7 @@ async def api_root():
 
 @api_router.get("/health")
 async def health_check():
+    """Health check endpoint with database connectivity test"""
     db_status = "unknown"
     try:
         async with engine.connect() as conn:
@@ -67,7 +69,7 @@ async def health_check():
 
 # Mount API router to main app
 main_app.include_router(api_router)
- 
+
 app = main_app
 
 if __name__ == "__main__":
