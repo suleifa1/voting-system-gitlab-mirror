@@ -12,10 +12,8 @@ from sqlalchemy import text
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
     print("🚀 Application startup")
     yield
-    # Shutdown  
     print("🛑 Application shutdown")
 
 # Create main app without prefix

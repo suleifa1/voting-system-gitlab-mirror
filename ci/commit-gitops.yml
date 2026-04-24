@@ -21,9 +21,8 @@ commit-gitops-dev:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="dev-${SHORT_SHA}"
-    - rm -rf charts/  # очистить артифакты перед переключением
     - git fetch origin ArgoHelm
-    - git checkout ArgoHelm
+    - git checkout -f ArgoHelm  # -f игнорирует локальные изменения/артифакты
     - git add charts/voting-system/values-dev.yaml || true
     - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
     - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:ArgoHelm
@@ -49,9 +48,8 @@ commit-gitops-staging:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="staging-${SHORT_SHA}"
-    - rm -rf charts/  # очистить артифакты перед переключением
     - git fetch origin ArgoHelm
-    - git checkout ArgoHelm
+    - git checkout -f ArgoHelm  # -f игнорирует локальные изменения/артифакты
     - git add charts/voting-system/values-staging.yaml || true
     - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
     - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:ArgoHelm
