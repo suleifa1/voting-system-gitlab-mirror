@@ -19,17 +19,21 @@ update-gitops-dev:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="dev-${SHORT_SHA}"
+    # Проверяем изменения в исходном бранче (dev)
+    - export BACKEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/" && echo "true" || echo "false")
+    - export FRONTEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/" && echo "true" || echo "false")
+    # Переключаемся на ArgoHelm и обновляем файлы
     - git fetch origin ArgoHelm
     - git checkout ArgoHelm
     - |
-      if git -C .. diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+      if [ "$BACKEND_CHANGED" = "true" ]; then
         echo "Updating backend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-dev.sh backend "$IMAGE_TAG"
       else
         echo "Backend not changed, skipping"
       fi
     - |
-      if git -C .. diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+      if [ "$FRONTEND_CHANGED" = "true" ]; then
         echo "Updating frontend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-dev.sh frontend "$IMAGE_TAG"
       else
@@ -62,17 +66,21 @@ update-gitops-staging:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="staging-${SHORT_SHA}"
+    # Проверяем изменения в исходном бранче (staging)
+    - export BACKEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/" && echo "true" || echo "false")
+    - export FRONTEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/" && echo "true" || echo "false")
+    # Переключаемся на ArgoHelm и обновляем файлы
     - git fetch origin ArgoHelm
     - git checkout ArgoHelm
     - |
-      if git -C .. diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+      if [ "$BACKEND_CHANGED" = "true" ]; then
         echo "Updating backend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-staging.sh backend "$IMAGE_TAG"
       else
         echo "Backend not changed, skipping"
       fi
     - |
-      if git -C .. diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+      if [ "$FRONTEND_CHANGED" = "true" ]; then
         echo "Updating frontend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-staging.sh frontend "$IMAGE_TAG"
       else

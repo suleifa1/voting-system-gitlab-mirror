@@ -21,6 +21,7 @@ commit-gitops-dev:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="dev-${SHORT_SHA}"
+    - rm -rf charts/  # очистить артифакты перед переключением
     - git fetch origin ArgoHelm
     - git checkout ArgoHelm
     - git add charts/voting-system/values-dev.yaml || true
@@ -48,6 +49,7 @@ commit-gitops-staging:
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="staging-${SHORT_SHA}"
+    - rm -rf charts/  # очистить артифакты перед переключением
     - git fetch origin ArgoHelm
     - git checkout ArgoHelm
     - git add charts/voting-system/values-staging.yaml || true
