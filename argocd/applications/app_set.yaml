@@ -12,12 +12,10 @@ spec:
     - list:
         elements:
           - env: dev
-            branch: dev
             namespace: dev
             valueFile: values-dev.yaml
 
           - env: staging
-            branch: staging
             namespace: staging
             valueFile: values-staging.yaml
   
@@ -32,7 +30,7 @@ spec:
           project: default
           source:
             repoURL: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git
-            targetRevision: "{{ .branch }}"
+            targetRevision: "ArgoHelm"
             path: charts/voting-system
             helm:
               valueFiles:
