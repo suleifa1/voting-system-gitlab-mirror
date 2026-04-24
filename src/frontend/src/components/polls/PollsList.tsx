@@ -46,7 +46,7 @@ export default function PollsList() {
     ? surveys 
     : surveys.filter(s => s.status === filter);
 
-  //backend data -> PollCard
+  //backend data -> PollCard 
   const transformedPolls = filteredSurveys.map(survey => ({
     id: survey.id,
     title: survey.title,

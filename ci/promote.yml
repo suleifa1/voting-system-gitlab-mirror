@@ -7,7 +7,7 @@ promote-to-staging:
   only:
     - dev
   needs:
-    - job: commit-gitops-dev
+    - job: build
       optional: true
 
   before_script:
