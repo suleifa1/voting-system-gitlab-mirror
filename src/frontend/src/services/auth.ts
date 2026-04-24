@@ -19,7 +19,7 @@ export const authService = {
     
     if (typeof window !== 'undefined') {
       localStorage.setItem('token', access_token);
-    }
+    } 
     
     return { ...response.data, token: access_token };
   },
