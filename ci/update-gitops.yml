@@ -2,6 +2,7 @@
 # JOB 5: Update GitOps Files (Dev)
 # =====================================
 update-gitops-dev:
+  cache: {}  # отключить кеш
   stage: update-gitops
   image: alpine:3.17
   only:
@@ -15,24 +16,36 @@ update-gitops-dev:
 
   before_script:
     - apk add --no-cache git
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "ci@gitlab.local"
 
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="dev-${SHORT_SHA}"
+    # Проверяем изменения в исходном бранче (dev)
+    - export BACKEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/" && echo "true" || echo "false")
+    - export FRONTEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/" && echo "true" || echo "false")
+    # Переключаемся на ArgoHelm и обновляем файлы
+    - git fetch origin ArgoHelm
+    - git checkout ArgoHelm
     - |
-      if git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+      if [ "$BACKEND_CHANGED" = "true" ]; then
         echo "Updating backend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-dev.sh backend "$IMAGE_TAG"
       else
         echo "Backend not changed, skipping"
       fi
     - |
-      if git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+      if [ "$FRONTEND_CHANGED" = "true" ]; then
         echo "Updating frontend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-dev.sh frontend "$IMAGE_TAG"
       else
         echo "Frontend not changed, skipping"
       fi
+    # Коммитим и пушим в ArgoHelm
+    - git add charts/voting-system/values-dev.yaml || true
+    - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git || true
 
   artifacts:
     paths:
@@ -43,6 +56,7 @@ update-gitops-dev:
 # JOB 6: Update GitOps Files (Staging)
 # =====================================
 update-gitops-staging:
+  cache: {}  # отключить кеш
   stage: update-gitops
   image: alpine:3.17
   only:
@@ -56,24 +70,36 @@ update-gitops-staging:
 
   before_script:
     - apk add --no-cache git
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "ci@gitlab.local"
 
   script:
     - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
     - export IMAGE_TAG="staging-${SHORT_SHA}"
+    # Проверяем изменения в исходном бранче (staging)
+    - export BACKEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/" && echo "true" || echo "false")
+    - export FRONTEND_CHANGED=$(git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/" && echo "true" || echo "false")
+    # Переключаемся на ArgoHelm и обновляем файлы
+    - git fetch origin ArgoHelm
+    - git checkout ArgoHelm
     - |
-      if git diff --name-only HEAD~1 HEAD | grep -q "^src/backend/"; then
+      if [ "$BACKEND_CHANGED" = "true" ]; then
         echo "Updating backend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-staging.sh backend "$IMAGE_TAG"
       else
         echo "Backend not changed, skipping"
       fi
     - |
-      if git diff --name-only HEAD~1 HEAD | grep -q "^src/frontend/"; then
+      if [ "$FRONTEND_CHANGED" = "true" ]; then
         echo "Updating frontend tag to $IMAGE_TAG"
         ./scripts/update-image-tag-staging.sh frontend "$IMAGE_TAG"
       else
         echo "Frontend not changed, skipping"
       fi
+    # Коммитим и пушим в ArgoHelm
+    - git add charts/voting-system/values-staging.yaml || true
+    - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git --force-with-lease || true
 
   artifacts:
     paths:

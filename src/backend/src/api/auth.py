@@ -15,7 +15,6 @@ router = APIRouter()
 security = HTTPBearer()
 
 async def get_current_user(token: str = Depends(security), db: AsyncSession = Depends(get_db)):
-    """Получаем текущего пользователя по JWT токену"""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -34,10 +33,7 @@ async def get_current_user(token: str = Depends(security), db: AsyncSession = De
     return user
 
 @router.post("/register", response_model=Token)
-async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
-    """Регистрация нового пользователя"""
-    
-    
+async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):    
     result = await register_user(user_data, db)
     if result.get("error") == -7:
         raise HTTPException(
@@ -87,14 +83,12 @@ async def login(user_credentials: UserLogin, db: AsyncSession = Depends(get_db))
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unexpected error occurred"
         )
-    # Создаем токен
     access_token = create_user_token(user_id)
     
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.get("/verify")
 async def verify_current_user(current_user: User = Depends(get_current_user)):
-    """Проверка токена и получение информации о пользователе"""
     return {
         "valid": True,
         "user": {
@@ -107,7 +101,6 @@ async def verify_current_user(current_user: User = Depends(get_current_user)):
 
 @router.get("/me", response_model=UserResponse)
 async def get_current_user_profile(current_user: User = Depends(get_current_user)):
-    """Получение профиля текущего пользователя"""
     return UserResponse(
         id=current_user.id,
         email=current_user.email,

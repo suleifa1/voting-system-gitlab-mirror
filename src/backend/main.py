@@ -12,10 +12,8 @@ from sqlalchemy import text
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
     print("🚀 Application startup")
     yield
-    # Shutdown  
     print("🛑 Application shutdown")
 
 # Create main app without prefix
@@ -31,15 +29,14 @@ Instrumentator().instrument(main_app).expose(main_app)
 
 main_app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for Ingress
+    allow_origins=["*"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Create API router with /api prefix
 api_router = APIRouter(prefix="/api")
-
+ 
 api_router.include_router(auth_router, prefix="/auth", tags=["auth"])
 api_router.include_router(polls_router, prefix="/polls", tags=["polls"])
 api_router.include_router(admin_router, prefix="/admin", tags=["admin"])
@@ -66,8 +63,6 @@ async def health_check():
         "database": db_status
     }
 
-
-# Mount API router to main app
 main_app.include_router(api_router)
 
 app = main_app
