@@ -25,7 +25,9 @@ commit-gitops-dev:
     - git add charts/voting-system/values-dev.yaml || true
     # Коммитим (остаёмся в текущем бранче)
     - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
-    # Пушим этот коммит в ArgoHelm (может быть конфликт, используем --force-with-lease)
+    # Обновляем информацию о ArgoHelm перед пушем
+    - git fetch origin ArgoHelm
+    # Пушим этот коммит в ArgoHelm
     - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:ArgoHelm --force-with-lease || true
 
 # =====================================
@@ -53,5 +55,7 @@ commit-gitops-staging:
     - git add charts/voting-system/values-staging.yaml || true
     # Коммитим (остаёмся в текущем бранче)
     - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
-    # Пушим этот коммит в ArgoHelm (может быть конфликт, используем --force-with-lease)
+    # Обновляем информацию о ArgoHelm перед пушем
+    - git fetch origin ArgoHelm
+    # Пушим этот коммит в ArgoHelm
     - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git HEAD:ArgoHelm --force-with-lease || true

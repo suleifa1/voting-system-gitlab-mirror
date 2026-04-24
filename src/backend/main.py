@@ -35,7 +35,6 @@ main_app.add_middleware(
     allow_headers=["*"],
 )
 
-# Create API router with /api prefix
 api_router = APIRouter(prefix="/api")
 
 api_router.include_router(auth_router, prefix="/auth", tags=["auth"])
