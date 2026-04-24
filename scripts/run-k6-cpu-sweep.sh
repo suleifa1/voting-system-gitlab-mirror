@@ -9,7 +9,7 @@ if [ ! -f "$SCRIPT" ]; then
   exit 1
 fi
 
-VUS_LIST=(1 2 5 10 20 50 100)
+VUS_LIST=(10 20 50 100)
 DURATION=${1:-30s}
 BASE_URL=${2:-http://dev.voting.local}
 TEST_EMAIL=${TEST_EMAIL:-test@test.com}
