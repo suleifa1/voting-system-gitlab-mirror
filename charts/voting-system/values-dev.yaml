@@ -5,7 +5,7 @@ global:
   namespace: dev
 
 backend:
-  replicaCount: 4  # Single replica for dev
+  replicaCount: 1  # Single replica for dev
   
   image:
     tag: dev-93d909c
@@ -17,7 +17,7 @@ backend:
       cpu: "100m"
     limits:
       memory: "512Mi"
-      cpu: "600m"
+      cpu: "500m"
 
 frontend:
   replicaCount: 1  # Single replica for dev
