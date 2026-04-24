@@ -9,7 +9,6 @@ import {
 } from './types';
 
 // basePath is set at build time via NEXT_PUBLIC_BASE_PATH
-// axios is NOT affected by Next.js basePath, so we must add it manually
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
 const API_BASE_URL = `${BASE_PATH}/api`;
 
