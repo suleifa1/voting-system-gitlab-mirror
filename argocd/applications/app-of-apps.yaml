@@ -4,9 +4,8 @@ metadata:
   name: voting-system-all-envs
   namespace: argocd
 spec:
-
+  goTemplate: true
   generators:
-
     - list:
         elements:
           - branch: staging 
