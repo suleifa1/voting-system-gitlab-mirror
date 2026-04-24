@@ -8,7 +8,7 @@ backend:
   replicaCount: 1  # Single replica for dev
   
   image:
-    tag: dev-93d909c
+    tag: dev-19686d0
     pullPolicy: Always
   
   resources:
