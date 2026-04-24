@@ -31,7 +31,7 @@ Instrumentator().instrument(main_app).expose(main_app)
 
 main_app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for Ingress
+    allow_origins=["*"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
