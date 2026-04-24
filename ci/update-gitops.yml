@@ -2,6 +2,7 @@
 # JOB 5: Update GitOps Files (Dev)
 # =====================================
 update-gitops-dev:
+  cache: {}  # отключить кеш
   stage: update-gitops
   image: alpine:3.17
   only:
@@ -55,6 +56,7 @@ update-gitops-dev:
 # JOB 6: Update GitOps Files (Staging)
 # =====================================
 update-gitops-staging:
+  cache: {}  # отключить кеш
   stage: update-gitops
   image: alpine:3.17
   only:
