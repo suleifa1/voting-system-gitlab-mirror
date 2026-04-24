@@ -45,7 +45,7 @@ update-gitops-dev:
     # Коммитим и пушим в ArgoHelm
     - git add charts/voting-system/values-dev.yaml || true
     - git commit -m "update image tags to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
-    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git --force-with-lease || true
+    - git push https://oauth2:${GIT_TOKEN}@gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git || true
 
   artifacts:
     paths:
