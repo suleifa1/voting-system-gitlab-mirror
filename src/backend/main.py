@@ -64,8 +64,6 @@ async def health_check():
         "database": db_status
     }
 
-
-# Mount API router to main app
 main_app.include_router(api_router)
 
 app = main_app
