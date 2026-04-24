@@ -23,7 +23,7 @@ frontend:
   replicaCount: 1  # Single replica for dev
   
   image:
-    tag: dev-175b65f
+    tag: dev-4ef3f8e
     pullPolicy: Always
   
   resources:
