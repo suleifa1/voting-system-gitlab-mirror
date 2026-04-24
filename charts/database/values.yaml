@@ -5,7 +5,6 @@ global:
 
 cockroachdb:
   enabled: true
-  useOperator: false  # Use custom StatefulSet instead of CrdbCluster CRD
   name: cockroachdb
   replicaCount: 3
   

@@ -1,4 +1,4 @@
-{{- if and .Values.cockroachdb.enabled (not .Values.cockroachdb.useOperator) }}
+{{- if .Values.cockroachdb.enabled }}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
