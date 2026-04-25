@@ -103,12 +103,5 @@ text/
 config/
 !config/README.md
 .devcontainer
-<<<<<<< HEAD
-
-
-#text
-text
-=======
 ntp-daemon.yml
 text
->>>>>>> gitlab/staging
