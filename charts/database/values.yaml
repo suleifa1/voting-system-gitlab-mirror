@@ -51,3 +51,5 @@ migrations:
     image: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend:dev-7b3e74d
   - schema: staging
     image: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend:dev-7b3e74d
+  - schema: prod
+    iamge: gitlab.kiv.zcu.cz:5000/zaverecne-prace-voting-system-gitops/voting-system-backend:v2.1.1 
