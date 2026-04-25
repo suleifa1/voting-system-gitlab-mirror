@@ -8,9 +8,8 @@ import {
   SurveyResults,
 } from './types';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL !== undefined 
-  ? process.env.NEXT_PUBLIC_API_URL 
-  : 'http://localhost:8000';
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+const API_BASE_URL = `${BASE_PATH}/api`;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -23,7 +22,7 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
-  }
+  } 
   return config;
 });
 
@@ -34,7 +33,7 @@ api.interceptors.response.use(
       const url = error.config?.url || '';
       if (!url.includes('/auth/login') && !url.includes('/auth/register')) {
         localStorage.removeItem('token');
-        window.location.href = '/';
+        window.location.href = BASE_PATH + '/';
       }
     }
     return Promise.reject(error);

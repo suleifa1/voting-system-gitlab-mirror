@@ -1,0 +1,63 @@
+# =====================================
+# JOB 3: Build Backend Image (Docker)
+# =====================================
+build-backend:
+  stage: build
+  tags:
+    - voting-system
+  image: docker:24-cli
+  only:
+    changes:
+      - src/backend/**/*
+    refs:
+      - dev
+      - staging
+      - main
+
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $REGISTRY
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="${CI_COMMIT_REF_NAME}-${SHORT_SHA}"
+    - export FULL_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"
+    - echo "Building backend image (native ARM64):" "$FULL_IMAGE"
+    - cd src/backend
+    - docker build -t "$FULL_IMAGE" -f ../../${BACKEND_DOCKERFILE} .
+    - docker push "$FULL_IMAGE"
+    - echo "Backend image built and pushed!"
+
+# =====================================
+# JOB 4: Build Frontend Image (Docker)
+# =====================================
+build-frontend:
+  stage: build
+  tags:
+    - voting-system
+  image: docker:24-cli
+  only:
+    changes:
+      - src/frontend/**/*
+    refs:
+      - dev
+      - staging
+      - main
+
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $REGISTRY
+
+  script:
+    - export SHORT_SHA=$(echo $CI_COMMIT_SHA | cut -c1-7)
+    - export IMAGE_TAG="${CI_COMMIT_REF_NAME}-${SHORT_SHA}"
+    - export FULL_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
+    - echo "Building frontend image (native ARM64):" "$FULL_IMAGE"
+    - cd src/frontend
+    - docker build -t "$FULL_IMAGE" -f ../../${FRONTEND_DOCKERFILE} .
+    - docker push "$FULL_IMAGE"
+    - echo "Frontend image built and pushed!"

@@ -1,20 +1,19 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from src.api.auth import router as auth_router
 from src.api.polls import router as polls_router  
 from src.api.admin import router as admin_router
 from src.api.surveys import router as surveys_router
 from src.database import create_tables
-
-
+from src.database.connection import engine
+from sqlalchemy import text
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
     print("🚀 Application startup")
     yield
-    # Shutdown  
     print("🛑 Application shutdown")
 
 # Create main app without prefix
@@ -25,17 +24,19 @@ main_app = FastAPI(
     lifespan=lifespan
 )
 
+# Instrument Prometheus metrics BEFORE adding middleware or routers
+Instrumentator().instrument(main_app).expose(main_app)
+
 main_app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allow all origins for Ingress
+    allow_origins=["*"],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Create API router with /api prefix
 api_router = APIRouter(prefix="/api")
-
+ 
 api_router.include_router(auth_router, prefix="/auth", tags=["auth"])
 api_router.include_router(polls_router, prefix="/polls", tags=["polls"])
 api_router.include_router(admin_router, prefix="/admin", tags=["admin"])
@@ -49,14 +50,10 @@ async def api_root():
 @api_router.get("/health")
 async def health_check():
     """Health check endpoint with database connectivity test"""
-    from src.database.connection import get_db
-    from sqlalchemy import text
-    
     db_status = "unknown"
     try:
-        db = next(get_db())
-        # Test database connection
-        db.execute(text("SELECT 1"))
+        async with engine.connect() as conn:
+            await conn.execute(text("SELECT 1"))
         db_status = "connected"
     except Exception as e:
         db_status = f"disconnected: {str(e)}"
@@ -66,9 +63,8 @@ async def health_check():
         "database": db_status
     }
 
-# Mount API router to main app
 main_app.include_router(api_router)
- 
+
 app = main_app
 
 if __name__ == "__main__":
