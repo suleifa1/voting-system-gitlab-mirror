@@ -26,9 +26,9 @@ release:
     - export BACKEND_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${BACKEND_IMAGE_NAME}:${VERSION}"
     - export FRONTEND_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${FRONTEND_IMAGE_NAME}:${VERSION}"
     - export RELEASE_TYPE="${CI_COMMIT_MESSAGE}"
-    
     - |
-      if echo "$RELEASE_TYPE" | grep -q "backend" || echo "$RELEASE_TYPE" | grep -q "both"; then
+      set -x
+      if echo "$RELEASE_TYPE" | grep -qE "backend|both"; then
         echo "Building backend $VERSION"
         cd src/backend
         docker build -t "$BACKEND_IMAGE" -f ../../${BACKEND_DOCKERFILE} .
@@ -36,9 +36,7 @@ release:
         echo "✅ Backend $VERSION released"
         cd ../..
       fi
-    
-    - |
-      if echo "$RELEASE_TYPE" | grep -q "frontend" || echo "$RELEASE_TYPE" | grep -q "both"; then
+      if echo "$RELEASE_TYPE" | grep -qE "frontend|both"; then
         echo "Building frontend $VERSION"
         cd src/frontend
         docker build -t "$FRONTEND_IMAGE" -f ../../${FRONTEND_DOCKERFILE} .
