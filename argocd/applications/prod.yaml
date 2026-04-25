@@ -10,7 +10,7 @@ spec:
   project: default
   source:
     repoURL: https://gitlab.kiv.zcu.cz/zaverecne-prace/voting-system-gitops.git
-    targetRevision: "main"
+    targetRevision: "ArgoHelm"
     path: charts/voting-system
     helm:
       valueFiles:
