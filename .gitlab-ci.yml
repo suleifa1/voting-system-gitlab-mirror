@@ -1,10 +1,8 @@
 # GitLab CI/CD Pipeline for Voting System
 
 stages:
-  - test
   - build
-  - update-gitops
-  - promote
+  - release
 
 variables:
   REGISTRY: gitlab.kiv.zcu.cz:5000
@@ -18,7 +16,4 @@ default:
     - kiv
 
 include:
-  - local: 'ci/test.yml'
-  - local: 'ci/build.yml'
-  - local: 'ci/update-gitops.yml'
-  - local: 'ci/promote.yml'
+  - local: 'ci/release.yml'

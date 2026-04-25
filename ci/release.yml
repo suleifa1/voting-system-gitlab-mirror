@@ -1,0 +1,76 @@
+# =====================================
+# Build & Release for Production Tags
+# =====================================
+# git tag -a v1.0.0 -m "backend" 
+# git tag -a v1.0.0 -m "frontend" 
+# git tag -a v1.0.0 -m "both"
+# =====================================
+release:
+  stage: build
+  tags:
+    - voting-system
+  image: docker:24-cli
+  only:
+    - tags
+  except:
+    - branches
+
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $REGISTRY
+
+  script:
+    - export VERSION="${CI_COMMIT_TAG}"
+    - export BACKEND_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${BACKEND_IMAGE_NAME}:${VERSION}"
+    - export FRONTEND_IMAGE="${REGISTRY}/${CI_PROJECT_PATH_SLUG}/${FRONTEND_IMAGE_NAME}:${VERSION}"
+    - export RELEASE_TYPE="${CI_COMMIT_MESSAGE}"
+    
+    - |
+      if echo "$RELEASE_TYPE" | grep -q "backend" || echo "$RELEASE_TYPE" | grep -q "both"; then
+        echo "Building backend $VERSION"
+        cd src/backend
+        docker build -t "$BACKEND_IMAGE" -f ../../${BACKEND_DOCKERFILE} .
+        docker push "$BACKEND_IMAGE"
+        echo "✅ Backend $VERSION released"
+        cd ../..
+      fi
+    
+    - |
+      if echo "$RELEASE_TYPE" | grep -q "frontend" || echo "$RELEASE_TYPE" | grep -q "both"; then
+        echo "Building frontend $VERSION"
+        cd src/frontend
+        docker build -t "$FRONTEND_IMAGE" -f ../../${FRONTEND_DOCKERFILE} .
+        docker push "$FRONTEND_IMAGE"
+        echo "✅ Frontend $VERSION released"
+      fi
+
+create-release:
+  stage: release
+  image: curlimages/curl:latest
+  only:
+    - tags
+  except:
+    - branches
+
+  script:
+    - export VERSION="${CI_COMMIT_TAG}"
+    - export RELEASE_TYPE="${CI_COMMIT_MESSAGE}"
+    - |
+      DESCRIPTION="Release ${VERSION}%0A%0AComponents released:%0A"
+      if echo "$RELEASE_TYPE" | grep -q "backend" || echo "$RELEASE_TYPE" | grep -q "both"; then
+        DESCRIPTION="${DESCRIPTION}- Backend: gitlab.kiv.zcu.cz:5000/voting-system-backend:${VERSION}%0A"
+      fi
+      if echo "$RELEASE_TYPE" | grep -q "frontend" || echo "$RELEASE_TYPE" | grep -q "both"; then
+        DESCRIPTION="${DESCRIPTION}- Frontend: gitlab.kiv.zcu.cz:5000/voting-system-frontend:${VERSION}%0A"
+      fi
+      DESCRIPTION="${DESCRIPTION}%0ACommit: ${CI_COMMIT_SHA}"
+    - |
+      curl --request POST \
+        --header "PRIVATE-TOKEN: ${GIT_TOKEN}" \
+        --data "tag_name=${VERSION}" \
+        --data "name=Release ${VERSION}" \
+        --data "description=${DESCRIPTION}" \
+        "https://gitlab.kiv.zcu.cz/api/v4/projects/${CI_PROJECT_ID}/releases" \
+        || echo "Release already exists or error occurred"
