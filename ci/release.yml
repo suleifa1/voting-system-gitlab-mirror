@@ -44,7 +44,6 @@ release:
         echo "✅ Frontend $VERSION released"
       fi
 
-
 create-release:
   stage: release
   image: curlimages/curl:latest
