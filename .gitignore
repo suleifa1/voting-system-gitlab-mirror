@@ -97,8 +97,18 @@ tmp/
 temp/
 *.tmp
 *.temp.env.example
-
+docs/
+text/
 # Sensitive config files (SSH keys, kubeconfig, VPN config)
 config/
 !config/README.md
 .devcontainer
+<<<<<<< HEAD
+
+
+#text
+text
+=======
+ntp-daemon.yml
+text
+>>>>>>> gitlab/staging

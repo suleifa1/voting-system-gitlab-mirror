@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: dev-pods
+  namespace: dev
+  labels:
+    release: kube-prometheus
+spec:
+  selector:
+    matchLabels: {}  # Ловит все сервисы в namespace dev
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics
