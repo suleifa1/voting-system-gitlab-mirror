@@ -8,7 +8,7 @@ backend:
   replicaCount: 3
   
   image:
-    tag: staging-6b39639
+    tag: staging-af5eb3b
     pullPolicy: Always
 
   resources:
