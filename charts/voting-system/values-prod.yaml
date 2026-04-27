@@ -8,7 +8,7 @@ backend:
   replicaCount: 3  # More replicas for production
   
   image:
-    tag: v3.0.0  # Use stable tag in production
+    tag: v2.2.0  # Use stable tag in production
     pullPolicy: IfNotPresent
   
   resources:
