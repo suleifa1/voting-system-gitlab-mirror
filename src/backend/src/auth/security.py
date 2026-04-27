@@ -12,7 +12,6 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Prometheus метрики для JWT
 jwt_verify_total = Counter(
     'jwt_verify_total',
     'Total JWT verification attempts',
