@@ -87,25 +87,17 @@ frontend:
     NODE_ENV: "production"
     NEXT_PUBLIC_API_URL: "/api"
 
-
 # Ingress configuration
 ingress:
   enabled: true
-  className: "nginx"
-  
-  # NodePort service for Ingress Controller
-  # Отключен по умолчанию, так как используется MetalLB LoadBalancer
-  # Включить только если нет LoadBalancer (minikube, kind, etc.)
-  nodePort:
+  className: ""
+  loadBalancer:
     enabled: false
-    httpPort: 30080
-    httpsPort: 30443
-  
-  annotations: {}
-    # nginx.ingress.kubernetes.io/rewrite-target: /$2
-    # kubernetes.io/ingress.class: nginx
-    # cert-manager.io/cluster-issuer: letsencrypt-prod
-  
+    namespace: ingress-nginx
+    selector:
+      app.kubernetes.io/name: ingress-nginx
+      app.kubernetes.io/component: controller
+      app.kubernetes.io/instance: ingress-nginx-prod
   hosts:
     - host: voting.local
       paths:
@@ -116,6 +108,8 @@ ingress:
           pathType: Prefix
           backend: frontend
   
+
+
   tls: []
   #  - secretName: voting-tls
   #    hosts:

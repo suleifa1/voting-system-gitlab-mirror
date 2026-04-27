@@ -44,7 +44,14 @@ ingress:
         - path: /
           pathType: Prefix
           backend: frontend
-
+  loadBalancer:
+    enabled: true
+    namespace: ingress-nginx
+    selector:
+      app.kubernetes.io/name: ingress-nginx
+      app.kubernetes.io/component: controller
+      app.kubernetes.io/instance: ingress-nginx-staging  
+      
 # Staging secrets - USE SEALED SECRETS OR EXTERNAL SECRETS
 secret:
   SECRET_KEY: "STAGING_PLACEHOLDER_USE_SEALED_SECRETS"
