@@ -52,7 +52,13 @@ ingress:
         - path: /
           pathType: Prefix
           backend: frontend
-  
+  loadBalancer:
+    enabled: true
+    namespace: ingress-nginx
+    selector:
+      app.kubernetes.io/name: ingress-nginx
+      app.kubernetes.io/component: controller
+      app.kubernetes.io/instance: ingress-nginx-prod
   # Enable TLS in production
   # tls:
   #   - secretName: voting-tls
