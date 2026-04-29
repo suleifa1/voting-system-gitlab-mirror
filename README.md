@@ -9,14 +9,14 @@
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                        GitLab                               │
-│   ┌─────────────┐        ┌───────────────────────────────┐  │
-│   │  Source Repo │──CI──▶│  Container Registry (images)  │  │
-│   │  (dev/stg/  │        └───────────────────────────────┘  │
-│   │   main)     │──CD──▶ updates ArgoHelm branch            │
-│   └─────────────┘                    │                      │
+│   ┌──────────────┐        ┌───────────────────────────────┐ │
+│   │  Source Repo │──CI───▶│  Container Registry (images)  │ │
+│   │  (dev/stg/   │        └───────────────────────────────┘ │
+│   │   main)      │──CD───▶ updates ArgoHelm branch          │
+│   └──────────────┘                    │                     │
 └───────────────────────────────────────│─────────────────────┘
                                         │ pull
-                              ┌─────────▼──────────┐
+                              ┌─────────▼───────────┐
                               │      ArgoCD         │
                               │  (reconcile loop)   │
                               └─────────┬───────────┘
@@ -28,7 +28,7 @@
               │namespace │       │namespace │       │namespace │
               └──────────┘       └──────────┘       └──────────┘
                     │                   │                   │
-              ┌─────▼───────────────────▼───────────────────▼─────┐
+              ┌─────▼───────────────────▼───────────────────▼──────┐
               │         Kubernetes (k0s) — Raspberry Pi ARM64      │
               │   CockroachDB (StatefulSet) · Backend · Frontend   │
               └────────────────────────────────────────────────────┘
@@ -36,19 +36,19 @@
 
 ### Application Stack
 
-| Layer       | Technology                              |
-|-------------|------------------------------------------|
-| Frontend    | Next.js 14, React 18, TypeScript         |
+| Layer       | Technology                                |
+|-------------|-------------------------------------------|
+| Frontend    | Next.js 14, React 18, TypeScript          |
 | Backend     | Python 3.11, FastAPI, SQLAlchemy, Alembic |
-| Database    | CockroachDB (3-node distributed cluster) |
-| Auth        | JWT (Bearer token), bcrypt               |
-| Packaging   | Docker (multi-stage builds, ARM64)       |
-| Orchestration | Kubernetes k0s                         |
-| GitOps CD   | ArgoCD (App of Apps pattern)             |
-| CI Pipeline | GitLab CI                                |
-| Load Balancing | MetalLB + NGINX Ingress Controller    |
-| Secrets     | Kubernetes Secrets + Sealed Secrets (prod) |
-| Config Mgmt | Helm 3                                   |
+| Database    | CockroachDB (3-node distributed cluster)  |
+| Auth        | JWT (Bearer token), bcrypt                |
+| Packaging   | Docker (multi-stage builds, ARM64)        |
+| Orchestration | Kubernetes k0s                          |
+| GitOps CD   | ArgoCD (App of Apps pattern)              |
+| CI Pipeline | GitLab CI                                 |
+| Load Balancing | MetalLB + NGINX Ingress Controller     |
+| Secrets     | Kubernetes Secrets + Sealed Secrets (prod)|
+| Config Mgmt | Helm 3                                    |
 
 ---
 
